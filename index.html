@@ -1,0 +1,1947 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+    <title>Milepost — The Daily Road Trip Game</title>
+    <meta name="description" content="Milepost is a free daily rare-answer game. Seven open-ended questions a day — the rarer your correct answer, the more miles you drive across America. New game every day at midnight Eastern. No account needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Milepost" />
+    <meta property="og:title" content="Milepost — The Daily Road Trip Game" />
+    <meta property="og:description" content="Name the answer nobody else thinks of. Seven questions a day, rare answers drive you further across America — collect postcards, ride with a new passenger every day." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Milepost — The Daily Road Trip Game" />
+    <meta name="twitter:description" content="Name the answer nobody else thinks of. A free daily rare-answer game — new game at midnight Eastern." />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#0e141d; --surface:#1c2733; --surface2:#263445; --ink:#f4ecd9; --ink-soft:#aebfcc;
+        --line:#31404f; --navy:#0b1119; --navy2:#131c26;
+        --sun:#ff7a3d; --sun-dark:#bc430e; --red:#e5483c; --gold:#e9a13b; --green:#3cb34e;
+        --panel:#1c2733; --panel-edge:#0d141c; --panel-soft:#2a3947; --cream:#fff7e6; --cream-dim:#b9c6d4;
+        --t10:#a89f8d; --t15:#e07a3f; --t30:#e9a13b; --t60:#5b9bd5; --t85:#a678d8; --t100:#3cb34e;
+        --shadow:6px 6px 0 rgba(0,0,0,.38);
+        --radius:10px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:#22314a;color:var(--ink);
+        font-family:"Barlow",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        line-height:1.55;-webkit-font-smoothing:antialiased}
+      h1,h2,h3{font-family:"Barlow Condensed","Barlow",-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.08;margin:0;letter-spacing:.01em}
+      a{color:var(--sun)}
+      .wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+      .px{font-family:"Silkscreen","Barlow Condensed",monospace}
+
+      /* ---------- Scene (the one rich moment) ---------- */
+      .scene{position:fixed;inset:0;z-index:0;overflow:hidden;background:#33517f}
+      .scene svg{width:100%;height:100%;display:block}
+
+      /* ---------- Top bar over the scene ---------- */
+      .topbar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;justify-content:space-between;align-items:flex-start;
+        padding:12px 14px;pointer-events:none;border-bottom:2px solid transparent;
+        transition:background .25s ease,border-color .25s ease}
+      .topbar.scrolled{background:rgba(11,17,25,.97);border-bottom-color:var(--line)}
+      .topbar>*{pointer-events:auto}
+      .topbar-right{display:flex;gap:8px;align-items:center}
+      .icon-btn{width:44px;height:44px;background:var(--panel);border:2px solid var(--panel-edge);color:var(--cream);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px;padding:0}
+      .icon-btn:hover{background:var(--panel-soft)}
+      .streak-chip{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--panel-edge);
+        color:var(--cream);border-radius:6px;padding:0 12px;height:44px;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+
+      /* ---------- Drawer menu ---------- */
+      .scrim{position:fixed;inset:0;background:rgba(9,13,19,.55);z-index:70;opacity:0;pointer-events:none;transition:opacity .25s ease}
+      .scrim.open{opacity:1;pointer-events:auto}
+      .drawer{position:fixed;top:0;bottom:0;left:0;width:min(302px,86vw);background:var(--panel);border-right:2px solid var(--panel-edge);z-index:80;
+        box-shadow:8px 0 0 rgba(0,0,0,.35);
+        transform:translateX(-106%);transition:transform .28s ease;display:none;flex-direction:column;
+        padding:16px 14px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+      .drawer.open{transform:none}
+      .drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+      .drawer .brand{display:flex;align-items:center;gap:9px;font-family:"Silkscreen",monospace;font-weight:700;
+        font-size:1.12rem;letter-spacing:.04em;color:var(--cream);text-decoration:none;background:none;border:0;cursor:pointer;padding:4px}
+      .drawer nav{display:grid;gap:4px}
+      .drawer-link{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;
+        font:inherit;font-weight:600;font-size:1.02rem;color:var(--cream);padding:12px 10px;border-radius:8px;cursor:pointer;min-height:2.75rem}
+      .drawer-link:hover{background:var(--panel-soft)}
+      .drawer-link .arr{color:var(--cream-dim);font-weight:400}
+      .drawer-link.cta{background:var(--sun);color:#fff}
+      .drawer-link.cta:hover{background:var(--sun-dark)}
+      .drawer-link.cta .arr{color:#ffd9c4}
+      .drawer-foot{margin-top:auto;color:var(--cream-dim);font-size:.85rem;padding:10px}
+
+      /* ---------- Stage (home / game / result over the scene) ---------- */
+      .stage{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;
+        max-width:1060px;margin:0 auto;padding:86px 16px 30px;width:100%}
+      .stage-center{margin:auto 0}
+
+      /* Home hero */
+      .logo{font-family:"Silkscreen","Barlow Condensed",monospace;font-weight:700;text-align:center;color:var(--cream);
+        font-size:clamp(3.2rem,14.5vw,7.2rem);line-height:1;letter-spacing:.01em;text-shadow:5px 5px 0 var(--sun-dark);margin:6px 0 0}
+      .tagline{text-align:center;font-family:"Silkscreen",monospace;font-size:clamp(.78rem,3.4vw,1.05rem);
+        letter-spacing:.42em;text-indent:.42em;color:var(--cream);margin-top:16px;text-shadow:2px 2px 0 rgba(13,20,28,.55)}
+      .rules-line{text-align:center;color:#fdf6e9;font-weight:600;font-size:clamp(.95rem,3.6vw,1.08rem);
+        margin-top:12px;text-shadow:0 1px 0 rgba(13,20,28,.5),0 0 14px rgba(13,20,28,.25)}
+      .date-line{text-align:center;color:#fdf6e9;font-weight:600;font-size:.92rem;margin-top:8px;text-shadow:0 1px 0 rgba(13,20,28,.5)}
+      .home-bottom{margin-top:auto;display:grid;gap:12px;width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+      .mode-card{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);
+        border:2px solid var(--panel-edge);color:var(--cream);border-radius:8px;padding:14px 16px;cursor:pointer;font:inherit;
+        box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+      .mode-card:hover{background:var(--panel-soft)}
+      .mode-card .mc-tag{flex:none;font-family:"Silkscreen",monospace;font-size:.62rem;letter-spacing:.14em;color:#0d141c;
+        background:var(--gold);border-radius:4px;padding:4px 7px}
+      .mode-card .mc-main{margin-right:auto}
+      .mode-card .mc-main b{display:block;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:1.35rem;font-weight:600;letter-spacing:.04em;line-height:1.1}
+      .mode-card .mc-main span{color:var(--cream-dim);font-size:.9rem;font-weight:500}
+      .mode-card .mc-streak{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+      .mode-card .mc-streak b{display:block;font-family:"Silkscreen",monospace;font-size:1.25rem;color:var(--gold);line-height:1.1}
+      .mode-card .mc-streak span{font-size:.72rem;color:var(--cream-dim);font-weight:600;letter-spacing:.06em}
+      .btn-start{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;background:var(--panel);
+        border:3px solid var(--sun);color:var(--cream);border-radius:8px;cursor:pointer;
+        box-shadow:6px 6px 0 rgba(0,0,0,.38);
+        font-family:"Silkscreen",monospace;font-weight:700;font-size:clamp(1.25rem,5.4vw,1.7rem);
+        padding:20px 16px;min-height:4.2rem;letter-spacing:.02em}
+      .btn-start:hover{background:var(--panel-soft)}
+      .btn-start .chev{color:var(--sun);font-size:.8em}
+      .drive-num{text-align:center;font-family:"Silkscreen",monospace;color:var(--cream);letter-spacing:.3em;text-indent:.3em;
+        font-size:.85rem;background:rgba(13,20,28,.5);padding:7px 16px 7px;border-radius:6px;justify-self:center}
+      .small-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+      .btn-scene{background:var(--panel);border:2px solid var(--panel-edge);color:var(--cream);border-radius:6px;
+        font:inherit;font-weight:600;font-size:.95rem;letter-spacing:.05em;padding:10px 20px;cursor:pointer;min-height:2.75rem}
+      .btn-scene:hover{background:var(--panel-soft)}
+      .played-card{background:var(--panel);border:2px solid var(--panel-edge);border-radius:8px;
+        padding:18px 20px;color:var(--cream);box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+      .played-card h3{font-size:1.2rem;color:var(--cream)}
+      .played-card .big{font-family:"Silkscreen",monospace;font-size:2.4rem;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.15}
+      .played-card p{color:var(--cream-dim);margin:4px 0 0}
+      .countdown{font-variant-numeric:tabular-nums;font-weight:700;color:var(--cream)}
+      .btn{display:inline-flex;align-items:center;gap:8px;appearance:none;border:0;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;
+        padding:13px 26px;font-size:1.05rem;min-height:3rem;text-decoration:none}
+      .btn-sun{background:var(--sun);color:#fff}
+      .btn-sun:hover{background:var(--sun-dark)}
+      .btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+      .btn-ghost:hover{border-color:var(--ink-soft)}
+      .btn-navy{background:var(--panel);color:var(--cream);border:2px solid var(--sun);
+        font-family:"Silkscreen",monospace;font-weight:700;font-size:.85rem;letter-spacing:.03em}
+      .btn-navy:hover{background:var(--panel-soft)}
+      .btn-cream{background:var(--cream);color:var(--panel)}
+      .btn-cream:hover{background:#fff}
+      .btn-outline-cream{background:transparent;color:var(--cream);border:2px solid rgba(255,247,230,.55)}
+      .btn-outline-cream:hover{border-color:var(--cream)}
+      .btn[disabled]{opacity:.55;cursor:default}
+      .btn-small{padding:9px 18px;font-size:.95rem;min-height:2.5rem}
+
+      /* Route strip (game + result) */
+      .route-card{background:var(--panel);border:2px solid var(--panel-edge);border-radius:8px;
+        padding:16px 18px 10px;color:var(--cream);box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+      .route-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+      .route-head strong{font-size:1.02rem}
+      .route-head span{color:var(--cream-dim);font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums}
+      .track{position:relative;height:64px;margin-top:8px}
+      .track .road{position:absolute;left:0;right:0;top:26px;height:10px;border-radius:99px;background:#0d141c;overflow:hidden}
+      .track .road-fill{height:100%;width:0%;background:var(--sun);border-radius:99px;transition:width .9s cubic-bezier(.22,.9,.3,1)}
+      .track .dash{position:absolute;left:0;right:0;top:30px;height:2px;background-image:linear-gradient(90deg,rgba(250,245,234,.9) 55%,transparent 45%);background-size:22px 2px;opacity:.55;pointer-events:none}
+      .car{position:absolute;top:2px;left:0%;transform:translateX(-50%);transition:left .9s cubic-bezier(.22,.9,.3,1)}
+      .mile-dot{position:absolute;top:28px;width:6px;height:6px;border-radius:50%;background:var(--cream-dim);transform:translateX(-50%)}
+      .mile-labels{position:relative;height:54px}
+      .mile-labels span{position:absolute;transform:translateX(-50%);font-size:.68rem;font-weight:600;color:var(--cream-dim);text-align:center;white-space:nowrap;line-height:1.25}
+      .mile-labels span b{display:block;color:var(--cream);font-size:.72rem}
+
+      /* ---------- Below the fold: the drive continues into night ----------
+         The page stays inside the game scene: the sunset band rolls in at
+         the top, the sky darkens to night with pixel stars, and a dashed
+         road centre-line with mile markers runs down the left edge. */
+      .below{position:relative;z-index:1;color:var(--ink);
+        background:
+          radial-gradient(2px 2px at 12% 300px, rgba(255,247,230,.75) 50%, transparent 51%),
+          radial-gradient(2px 2px at 84% 520px, rgba(255,247,230,.6) 50%, transparent 51%),
+          radial-gradient(2px 2px at 62% 900px, rgba(255,247,230,.55) 50%, transparent 51%),
+          radial-gradient(2px 2px at 28% 1350px, rgba(255,247,230,.6) 50%, transparent 51%),
+          radial-gradient(2px 2px at 90% 1750px, rgba(255,247,230,.5) 50%, transparent 51%),
+          radial-gradient(2px 2px at 45% 2200px, rgba(255,247,230,.55) 50%, transparent 51%),
+          radial-gradient(2px 2px at 70% 2700px, rgba(255,247,230,.5) 50%, transparent 51%),
+          radial-gradient(2px 2px at 18% 3200px, rgba(255,247,230,.55) 50%, transparent 51%),
+          linear-gradient(180deg,#f2a65e 0,#d98243 36px,#6b4a5e 120px,#232c47 230px,#131b2e 400px,#0b111c 640px,#0b111c 100%)}
+      .below{overflow-x:clip}
+      .below .wrap{position:relative}
+      /* dashed centre-line + mile markers down the left edge */
+      .below .wrap::before{content:"";position:absolute;top:6px;bottom:6px;left:-34px;width:4px;
+        background-image:repeating-linear-gradient(180deg,var(--gold) 0 26px,transparent 26px 48px);opacity:.85}
+      .below .wrap::after{content:"100 · 200 · 300 · 400 · 500 · 600 · 700 MI";position:absolute;top:14px;bottom:6px;left:-64px;
+        writing-mode:vertical-rl;font-family:"Silkscreen",monospace;font-size:.6rem;letter-spacing:.55em;color:rgba(255,247,230,.55)}
+      @media (max-width:1180px){.below .wrap::before{left:2px}.below .wrap::after{display:none}.below .wrap{padding-left:26px}}
+      section.block{padding:56px 0 10px;position:relative;scroll-margin-top:84px}
+      section.block h2{font-family:"Silkscreen",monospace;font-weight:700;font-size:clamp(1.3rem,4.8vw,1.9rem);
+        line-height:1.3;letter-spacing:.02em;color:var(--cream);margin-bottom:12px;text-shadow:3px 3px 0 rgba(13,20,28,.65)}
+      section.block .lede{color:#d7dee9;max-width:62ch;margin:0 0 22px;text-shadow:0 1px 0 rgba(13,20,28,.45)}
+      .card{background:var(--surface);border:2px solid var(--panel-edge);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+      .tier-ladder{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+      @media (min-width:760px){.tier-ladder{grid-template-columns:repeat(6,1fr)}}
+      .tier-cell{background:var(--panel);border:3px solid var(--tc,#888);border-radius:8px;padding:18px 10px 14px;
+        color:var(--cream);text-align:center;box-shadow:5px 5px 0 rgba(0,0,0,.38)}
+      .tier-cell b{display:block;font-family:"Silkscreen",monospace;font-size:1.7rem;font-weight:700;line-height:1.1;color:var(--tc,#fff)}
+      .tier-cell span{display:block;font-size:.82rem;font-weight:700;margin-top:4px}
+      .tier-cell small{display:block;font-size:.72rem;color:var(--cream-dim);margin-top:3px}
+      .steps{display:grid;gap:12px;counter-reset:step}
+      .step{display:flex;gap:14px;align-items:flex-start}
+      .step .n{flex:none;width:36px;height:36px;border-radius:6px;background:var(--sun);color:#fff;border:2px solid var(--panel-edge);font-family:"Silkscreen",monospace;font-size:1.05rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+      .step p{margin:5px 0 0}
+      .example{background:var(--surface2);border:2px solid var(--panel-edge);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+      .example table{width:100%;border-collapse:collapse;font-size:.98rem}
+      .example td,.example th{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line)}
+      .example tr:last-child td{border-bottom:0}
+      .pts{font-weight:900;white-space:nowrap}
+      .archive-list{display:grid;gap:12px}
+      .archive-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--panel-edge);
+        border-radius:10px;padding:14px 18px;flex-wrap:wrap;box-shadow:var(--shadow)}
+      .archive-row .meta{margin-right:auto}
+      .archive-row .meta b{display:block}
+      .archive-row .meta span{color:var(--ink-soft);font-size:.88rem}
+      .yday{display:grid;gap:12px}
+      .yday-row{background:var(--surface);border:2px solid var(--panel-edge);border-radius:10px;padding:15px 18px;box-shadow:var(--shadow)}
+      .yday-row .q{font-weight:700}
+      .yday-row .a{color:var(--ink-soft)}
+      .yday-row .a b{color:var(--t100)}
+      details.faq{background:var(--surface);border:2px solid var(--panel-edge);border-radius:10px;margin-bottom:12px;padding:4px 18px;box-shadow:var(--shadow)}
+      details.faq summary{font-weight:700;cursor:pointer;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+      details.faq summary::-webkit-details-marker{display:none}
+      details.faq summary::after{content:"+";font-size:1.3rem;color:var(--sun);font-weight:900}
+      details.faq[open ] summary::after{content:"–"}
+      details.faq p{margin:0 0 14px;color:var(--ink-soft)}
+      .roadline{height:14px;background:var(--navy);position:relative}
+      .roadline::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);
+        background-image:repeating-linear-gradient(90deg,var(--gold) 0 26px,transparent 26px 46px)}
+      footer.site{position:relative;z-index:1;background:#070b12;color:#e9e2d2;padding:34px 0 44px}
+      footer.site .brand{display:flex;align-items:center;gap:9px;font-family:"Barlow Condensed","Barlow",sans-serif;font-weight:600;font-size:1.5rem;color:#faf5ea;text-decoration:none}
+      footer.site .brand small{display:block;font-family:"Barlow",sans-serif;font-size:.72rem;font-weight:500;color:var(--cream-dim);line-height:1.2}
+      footer.site p{max-width:60ch;color:var(--cream-dim)}
+      .shield{display:inline-flex;align-items:center;justify-content:center;width:34px;height:38px;flex:none;position:relative}
+      .shield svg{position:absolute;inset:0;width:100%;height:100%}
+
+
+      /* ---------- NEW: sign-boards, passenger, gift, album, challenge ---------- */
+      .logo{font-size:clamp(2.5rem,11.5vw,6rem)}
+      .challenge-banner{display:none;background:#ffd23f;color:#1c2733;border:3px solid #0d141c;border-radius:8px;padding:14px 16px;box-shadow:6px 6px 0 rgba(0,0,0,.38);font-weight:700;text-align:center;margin-bottom:14px}
+      .challenge-banner.show{display:block}
+      .challenge-banner button{margin-left:10px;background:#1c2733;color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+      .signboards{margin:22px auto 0;max-width:860px;width:100%}
+      .signboards .sb-title{text-align:center;font-family:"Silkscreen",monospace;color:var(--cream);letter-spacing:.08em;font-size:.85rem;text-shadow:2px 2px 0 rgba(13,20,28,.6);margin-bottom:12px}
+      .signboards .sb-title b{color:#ffd23f}
+      .sb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+      @media(max-width:640px){.sb-grid{grid-template-columns:repeat(2,1fr)}}
+      .sb-sign{background:var(--panel);border:3px solid var(--tc);border-radius:8px;padding:12px 10px 10px;text-align:center;color:var(--cream);box-shadow:5px 5px 0 rgba(0,0,0,.38);position:relative}
+      .sb-sign::after{content:"";display:block;width:6px;height:16px;background:#2b2b26;margin:8px auto -18px}
+      .sb-sign .sb-pts{font-family:"Silkscreen",monospace;font-size:1.5rem;font-weight:700;color:var(--tc);line-height:1}
+      .sb-sign .sb-ans{display:block;font-weight:700;font-size:1.02rem;margin-top:5px}
+      .sb-sign .sb-tier{display:block;font-size:.72rem;color:var(--cream-dim);font-weight:700;letter-spacing:.04em;margin-top:2px}
+      .home-extras{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media(max-width:640px){.home-extras{grid-template-columns:1fr}}
+      .passenger-card,.gift-card{background:var(--panel);border:2px solid var(--panel-edge);border-radius:8px;padding:14px 16px;color:var(--cream);box-shadow:6px 6px 0 rgba(0,0,0,.38);text-align:left}
+      .passenger-card .pc-tag,.gift-card .pc-tag{font-family:"Silkscreen",monospace;font-size:.6rem;letter-spacing:.14em;color:#0d141c;background:var(--gold);border-radius:4px;padding:4px 7px;display:inline-block}
+      .passenger-card b,.gift-card b{display:block;font-size:1.15rem;margin-top:8px}
+      .passenger-card p,.gift-card p{color:var(--cream-dim);margin:4px 0 0;font-size:.92rem}
+      .passenger-card .pc-bonus{color:#ffd23f;font-weight:700}
+      .gift-btn{margin-top:10px;background:var(--sun);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-family:"Silkscreen",monospace;font-weight:700;cursor:pointer;width:100%}
+      .gift-btn:hover{background:var(--sun-dark)}
+      .gift-btn[disabled]{background:var(--panel-soft);color:var(--cream-dim);cursor:default}
+      .gift-box-art{font-size:2rem;line-height:1}
+      .gift-card.opened .gift-box-art{animation:pop .45s ease}
+      .game-passenger{max-width:620px;margin:14px auto 0;background:rgba(28,39,51,.92);border:2px solid var(--panel-edge);border-radius:8px;color:var(--cream);padding:10px 14px;text-align:center;font-weight:600;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+      .game-passenger b{color:#ffd23f}
+      .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+      @media(max-width:720px){.album-grid{grid-template-columns:repeat(2,1fr)}}
+      .postcard{border-radius:10px;padding:18px 14px;text-align:center;border:2px dashed rgba(255,247,230,.5);background:var(--surface)}
+      .postcard.got{border:3px solid var(--pc,#e9a13b);background:var(--panel);box-shadow:5px 5px 0 rgba(0,0,0,.38)}
+      .postcard .pc-mi{font-family:"Silkscreen",monospace;font-size:.7rem;letter-spacing:.12em;color:var(--cream-dim)}
+      .postcard.got .pc-mi{color:var(--pc)}
+      .postcard b{display:block;font-size:1.1rem;color:var(--cream);margin-top:6px}
+      .postcard span{font-size:.82rem;color:var(--cream-dim)}
+      .postcard.missing{opacity:.55}
+      .postcard.missing b{color:#7e8fa1}
+      .stamp-celebration{display:none;max-width:680px;margin:16px auto 0;background:#ffd23f;color:#1c2733;border:3px solid #0d141c;border-radius:8px;padding:14px 16px;font-weight:800;text-align:center;box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+      .stamp-celebration.show{display:block}
+      .challenge-result{display:none;max-width:680px;margin:14px auto 0;background:var(--panel);border:2px solid var(--sun);border-radius:8px;padding:14px 16px;color:var(--cream);font-weight:700;text-align:center}
+      .challenge-result.show{display:block}
+      /* ---------- Game ---------- */
+      #view-game,#view-result{display:none}
+      .game-wrap{position:relative;width:100%;max-width:1060px;margin:0 auto}
+      .hud{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+      .hud-chip{background:var(--panel);border:2px solid var(--panel-edge);color:var(--cream);border-radius:6px;
+        padding:7px 14px 8px;text-align:center;min-width:96px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+      .hud-chip small{display:block;font-family:"Silkscreen",monospace;font-size:.58rem;letter-spacing:.22em;color:var(--cream-dim);margin-bottom:2px}
+      .hud-chip b{font-family:"Silkscreen",monospace;font-weight:700;font-size:1.3rem;line-height:1;font-variant-numeric:tabular-nums}
+      .hud-chip .gold{color:var(--gold)}
+      .hud-mid{text-align:center}
+      .hud-squares{display:flex;gap:5px;justify-content:center;padding-top:8px}
+      .hsq{width:17px;height:17px;background:rgba(28,39,51,.55);border:2px solid var(--panel-edge)}
+      .hsq.cur{background:var(--cream)}
+      .hud-mid .hud-mode{font-family:"Silkscreen",monospace;color:var(--cream);font-size:.72rem;letter-spacing:.18em;
+        margin-top:8px;text-shadow:1px 1px 0 rgba(13,20,28,.6)}
+      .prompt-card{background:var(--panel);border:2px solid var(--panel-edge);border-radius:10px;color:#f4ecd9;
+        padding:24px 22px;max-width:620px;margin:30px auto 0;width:100%;box-shadow:7px 7px 0 rgba(0,0,0,.4)}
+      .prompt-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+      .prompt-count{font-family:"Silkscreen",monospace;font-size:.7rem;letter-spacing:.2em;color:#ff9d7a}
+      .cat-chip{display:inline-block;background:var(--panel-soft);color:var(--gold);border:1px solid var(--panel-edge);
+        font-weight:600;font-size:.85rem;border-radius:6px;padding:4px 11px}
+      .prompt-card h2{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:600;color:#fff;margin-bottom:6px}
+      .prompt-sub{color:var(--cream-dim);font-weight:600;font-size:.95rem}
+      .game-route{max-width:620px;margin:16px auto 0;width:100%}
+      /* Mile-marker rail, right edge */
+      .rail{position:absolute;right:-6px;top:120px;height:min(52vh,430px);width:58px;pointer-events:none}
+      .rail-line{position:absolute;right:16px;top:0;bottom:0;width:3px;background:rgba(13,20,28,.55)}
+      .rail-tick{position:absolute;right:11px;transform:translateY(50%);display:flex;align-items:center;gap:5px;flex-direction:row-reverse}
+      .rail-tick i{width:13px;height:3px;background:var(--cream);display:block;box-shadow:0 0 0 1px rgba(13,20,28,.4)}
+      .rail-tick span{font-family:"Silkscreen",monospace;font-size:.58rem;color:var(--cream);text-shadow:1px 1px 0 rgba(13,20,28,.65);white-space:nowrap}
+      .rail-car{position:absolute;right:5px;transform:translateY(50%);transition:bottom .9s cubic-bezier(.22,.9,.3,1)}
+      @media (max-width:900px){.rail{display:none}}
+      /* Reveal stamp */
+      .reveal{display:none;margin-top:18px;border-radius:10px;padding:18px;color:#fff;position:relative}
+      .reveal.show{display:block;animation:pop .35s ease}
+      @keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+      .reveal .stamp{display:inline-block;border:3px solid #fff;border-radius:6px;padding:6px 14px;transform:rotate(-2.5deg);
+        font-family:"Silkscreen",monospace;font-weight:700;font-size:clamp(1.15rem,4.6vw,1.55rem);line-height:1.15}
+      .reveal .pts-line{font-size:1.05rem;font-weight:700;opacity:.95;margin-top:12px}
+      .reveal .gave{margin-top:4px;font-weight:600}
+      .reveal .rarer{margin-top:12px;background:rgba(255,255,255,.16);border-radius:8px;padding:10px 14px;font-size:.95rem}
+      .reveal .rarer b{display:block;margin-bottom:2px}
+      .reveal .next-row{margin-top:14px}
+      .btn-white{background:#fff;color:var(--panel);padding:11px 24px;min-height:2.8rem}
+      .quit-row{margin-top:18px;text-align:center;padding-bottom:120px}
+      .quit-row button{background:var(--panel);border:2px solid var(--panel-edge);color:var(--cream-dim);font:inherit;font-weight:600;cursor:pointer;padding:9px 18px;border-radius:6px}
+      .quit-row button:hover{color:var(--cream)}
+      @keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+      .shake{animation:shake .45s ease}
+      /* Bottom answer bar */
+      .bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--panel);border-top:2px solid var(--panel-edge);
+        padding:10px 12px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+      .bottom-inner{max-width:680px;margin:0 auto}
+      .feedback{min-height:1.35em;font-weight:700;color:#ff9d7a;font-size:.95rem;margin-bottom:6px}
+      .feedback:empty{margin-bottom:0;min-height:0}
+      .answer-form{display:flex;gap:10px;align-items:center}
+      .answer-form input{flex:1 1 auto;min-width:0;font:inherit;font-size:1.12rem;padding:12px 14px;border-radius:8px;
+        border:2px solid var(--panel-edge);background:#101922;color:var(--cream);min-height:3.2rem}
+      .answer-form input::placeholder{color:#7e8fa1}
+      .answer-form input:focus{outline:none;border-color:var(--sun)}
+      .btn-drive{flex:none;background:var(--sun);color:#fff;font-family:"Silkscreen",monospace;font-weight:700;
+        border:0;border-radius:8px;padding:0 22px;min-height:3.2rem;font-size:1.05rem;cursor:pointer}
+      .btn-drive:hover{background:var(--sun-dark)}
+      .timer-ring{position:relative;width:52px;height:52px;flex:none}
+      .timer-ring svg{transform:rotate(-90deg);display:block}
+      .timer-ring .ring-bg{stroke:#31404f}
+      .timer-ring .ring-fg{stroke:var(--sun);transition:stroke .3s}
+      .timer-ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+        font-family:"Silkscreen",monospace;font-weight:700;color:var(--cream);font-size:1.05rem;font-variant-numeric:tabular-nums}
+      .timer-ring.low .ring-fg{stroke:#e5483c}
+      .timer-ring.low span{color:#ff8d80}
+      .confetti-bit{position:fixed;width:9px;height:14px;z-index:99;border-radius:2px;pointer-events:none;animation:fall 1.15s ease-in forwards}
+      @keyframes fall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(46vh) rotate(560deg);opacity:0}}
+
+      /* ---------- Result ---------- */
+      .result-hero{text-align:center;padding-top:6px}
+      .result-hero .r-label{font-family:"Silkscreen",monospace;color:var(--cream);letter-spacing:.24em;font-size:.85rem;
+        text-shadow:1px 1px 0 rgba(13,20,28,.6)}
+      .result-hero .miles{font-family:"Silkscreen",monospace;font-size:clamp(3.6rem,15vw,6rem);font-weight:700;
+        line-height:1.05;color:var(--cream);text-shadow:4px 4px 0 var(--sun-dark);font-variant-numeric:tabular-nums;margin-top:8px}
+      .result-hero .miles small{font-size:.32em;color:#fdf6e9;text-shadow:2px 2px 0 rgba(13,20,28,.5)}
+      .result-hero .landmark{font-size:1.2rem;font-weight:700;margin-top:10px;color:#fdf6e9;text-shadow:0 1px 0 rgba(13,20,28,.55)}
+      .result-hero .landmark b{color:var(--gold)}
+      .emoji-grid{font-size:1.7rem;letter-spacing:.18em;margin:14px 0 4px}
+      .result-hero .r-streak{font-weight:700;color:#fdf6e9;text-shadow:0 1px 0 rgba(13,20,28,.55)}
+      .result-hero .r-count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold);margin-top:4px;text-shadow:0 1px 0 rgba(13,20,28,.55)}
+      .result-route{max-width:680px;margin:20px auto 0;width:100%}
+      .breakdown{display:grid;gap:10px;margin:20px auto 0;max-width:680px;width:100%}
+      .bd-row{display:flex;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--panel-edge);border-radius:8px;padding:12px 16px;color:var(--cream);box-shadow:5px 5px 0 rgba(0,0,0,.38)}
+      .bd-row .sq{font-size:1.3rem}
+      .bd-row .q{margin-right:auto}
+      .bd-row .q b{display:block}
+      .bd-row .q span{color:var(--cream-dim);font-size:.88rem}
+      .bd-row .p{font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .share-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+      .copied-note{text-align:center;font-weight:700;color:#a7e8b0;min-height:1.4em;margin-top:8px;text-shadow:0 1px 0 rgba(13,20,28,.5)}
+      .hidden{display:none !important}
+
+      /* ---------- LIVING SCENE: continuous animation ---------- */
+      .scene .clouds{animation:cloudDrift 30s ease-in-out infinite alternate}
+      @keyframes cloudDrift{from{transform:translateX(-16px)}to{transform:translateX(30px)}}
+      .scene .sun-disc{animation:sunPulse 4.5s ease-in-out infinite}
+      @keyframes sunPulse{0%,100%{opacity:.88}50%{opacity:1}}
+      .scene .dashes{animation:dashFlow 1s linear infinite}
+      @keyframes dashFlow{from{transform:translateY(-7px)}to{transform:translateY(9px)}}
+      #scene-car-bob{animation:carBob .46s ease-in-out infinite alternate}
+      @keyframes carBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+      .scene.surging #scene-car-bob{animation:carSurge .9s cubic-bezier(.2,.8,.3,1)}
+      /* Surge is a flat, level slide along the road — no lift, no tilt: the
+         car stays straight on the road surface at all times. */
+      @keyframes carSurge{0%{transform:translate(0,0)}35%{transform:translate(46px,0)}100%{transform:translate(0,0)}}
+      .wheelspin{transform-box:fill-box;transform-origin:center;animation:wheelSpin .45s linear infinite}
+      @keyframes wheelSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+      .puff{opacity:0;animation:puffFloat 1.5s ease-out infinite}
+      .puff.p2{animation-delay:.5s}.puff.p3{animation-delay:1s}
+      @keyframes puffFloat{0%{opacity:0;transform:translate(0,0) scale(.6)}25%{opacity:.75}100%{opacity:0;transform:translate(-34px,-16px) scale(1.5)}}
+      .anim-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+      .sprite{position:absolute;will-change:transform;line-height:0}
+      .sprite svg{display:block}
+
+      /* ---------- Danger vignette (last 5 seconds) ---------- */
+      #danger-vignette{position:fixed;inset:0;pointer-events:none;z-index:44;opacity:0;transition:opacity .3s;
+        box-shadow:inset 0 0 90px 34px rgba(229,72,60,.6)}
+      #danger-vignette.show{opacity:1;animation:vigPulse .45s ease-in-out infinite alternate}
+      @keyframes vigPulse{from{box-shadow:inset 0 0 70px 22px rgba(229,72,60,.45)}to{box-shadow:inset 0 0 110px 44px rgba(229,72,60,.75)}}
+
+      /* ---------- Big reveal headline in the scene ---------- */
+      #scene-headline{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:46;text-align:center;
+        pointer-events:none;opacity:0;width:min(92vw,760px)}
+      #scene-headline.show{animation:headPop .5s cubic-bezier(.2,.9,.3,1.25) forwards}
+      @keyframes headPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+      #scene-headline .hl-main{font-family:"Silkscreen",monospace;font-weight:700;color:var(--cream);
+        font-size:clamp(2rem,8.5vw,4.2rem);line-height:1.08;letter-spacing:.02em;text-shadow:5px 5px 0 rgba(13,20,28,.75)}
+      #scene-headline .hl-sub{margin-top:10px;font-family:"Silkscreen",monospace;color:#ffd23f;
+        font-size:clamp(.95rem,3.6vw,1.35rem);text-shadow:2px 2px 0 rgba(13,20,28,.8)}
+
+      /* ---------- Tap-for-sound hint (audio still locked) ---------- */
+      #sound-hint{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:65;display:none;
+        align-items:center;gap:8px;background:var(--panel);border:2px solid var(--sun);color:var(--cream);
+        border-radius:99px;padding:9px 16px;font-family:"Silkscreen",monospace;font-weight:700;font-size:.8rem;
+        letter-spacing:.04em;box-shadow:4px 4px 0 rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+      #sound-hint.show{display:flex}
+      #sound-hint svg{flex:none}
+
+      /* ---------- Prompt flow: rolling status + card entry ---------- */
+      .roll-status{display:none;max-width:620px;margin:14px auto 0;background:rgba(13,20,28,.78);border:2px solid var(--panel-edge);
+        border-radius:8px;color:#ffd23f;padding:10px 14px;text-align:center;font-family:"Silkscreen",monospace;
+        font-size:.92rem;letter-spacing:.06em;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+      .roll-status.show{display:block}
+      .prompt-card.enter{animation:cardIn .55s cubic-bezier(.2,.9,.3,1.15)}
+      @keyframes cardIn{0%{opacity:0;transform:translateY(-30px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+      .bottom-bar{transition:transform .35s ease,opacity .35s ease}
+      .bottom-bar.waiting{transform:translateY(115%);opacity:0;pointer-events:none}
+      .answer-form.danger input{border-color:#e5483c !important;box-shadow:0 0 0 3px rgba(229,72,60,.35)}
+
+      /* ---------- Full-screen grid menu ---------- */
+      .grid-menu{position:fixed;inset:0;z-index:90;background:rgba(9,14,21,.97);display:none;overflow-y:auto;
+        padding:20px 16px calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))}
+      .grid-menu.open{display:block}
+      .gm-head{display:flex;align-items:center;justify-content:space-between;max-width:860px;margin:0 auto 6px}
+      .gm-head .gm-brand{font-family:"Silkscreen",monospace;font-weight:700;font-size:1.3rem;color:var(--cream);letter-spacing:.04em}
+      .gm-note{max-width:860px;margin:0 auto 16px;color:#ffd23f;font-weight:600;font-size:.92rem}
+      .gm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:860px;margin:0 auto}
+      @media(min-width:760px){.gm-grid{grid-template-columns:repeat(3,1fr)}}
+      .gm-tile{background:var(--panel);border:2px solid var(--panel-edge);border-radius:10px;color:var(--cream);
+        padding:18px 16px;text-align:left;cursor:pointer;font:inherit;box-shadow:5px 5px 0 rgba(0,0,0,.4);min-height:6.2rem}
+      .gm-tile:hover{background:var(--panel-soft)}
+      .gm-tile b{display:block;font-family:"Barlow Condensed","Barlow",sans-serif;font-size:1.4rem;font-weight:600;letter-spacing:.03em;line-height:1.1}
+      .gm-tile span{color:var(--cream-dim);font-size:.88rem;font-weight:500}
+      .gm-tile.hot{border-color:var(--sun);background:#2a2118}
+      .gm-tile.hot b{color:#ffb38a}
+      .gm-settings{max-width:860px;margin:16px auto 0;background:var(--panel);border:2px solid var(--panel-edge);border-radius:10px;padding:16px;color:var(--cream)}
+      .gm-settings h3{font-size:1.15rem;margin-bottom:10px}
+      .gm-set-row{display:flex;gap:10px;flex-wrap:wrap}
+      .toggle-btn{flex:1;min-width:150px;background:var(--panel-soft);border:2px solid var(--panel-edge);color:var(--cream);
+        border-radius:8px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+      .toggle-btn .t-state{color:var(--gold)}
+      .rail-cap{position:absolute;right:34px;transform:translateY(50%);font-size:.62rem;font-weight:600;color:rgba(255,247,230,.75);
+        text-shadow:1px 1px 0 rgba(13,20,28,.7);white-space:nowrap;text-align:right}
+      .rail-you{position:absolute;right:22px;transform:translateY(50%);font-family:"Silkscreen",monospace;font-size:.6rem;
+        color:#ffd23f;text-shadow:1px 1px 0 rgba(13,20,28,.8);transition:bottom .9s cubic-bezier(.22,.9,.3,1);white-space:nowrap}
+      @media (prefers-reduced-motion: reduce){
+        *{animation-duration:.001s !important;transition-duration:.001s !important}
+        html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+    <body>
+    <!-- ================= SCENE ================= -->
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+        <!-- sunset sky, flat bands -->
+        <rect x="0" y="0" width="1440" height="150" fill="#33517f"/>
+        <rect x="0" y="150" width="1440" height="125" fill="#55749f"/>
+        <rect x="0" y="275" width="1440" height="120" fill="#8aa7c4"/>
+        <rect x="0" y="395" width="1440" height="90" fill="#d9c49a"/>
+        <rect x="0" y="485" width="1440" height="80" fill="#f2a65e"/>
+        <!-- sun with retro band cuts -->
+        <circle class="sun-disc" cx="1150" cy="440" r="96" fill="#ffd23f"/>
+        <rect x="1040" y="452" width="220" height="7" fill="#d9c49a"/>
+        <rect x="1040" y="476" width="220" height="9" fill="#d9c49a"/>
+        <rect x="1040" y="503" width="220" height="12" fill="#f2a65e"/>
+        <!-- pixel clouds -->
+        <g class="clouds" fill="#f8f4e6">
+          <rect x="150" y="158" width="170" height="26"/><rect x="185" y="132" width="100" height="26"/><rect x="215" y="110" width="52" height="22"/>
+          <rect x="880" y="120" width="140" height="22"/><rect x="910" y="98" width="80" height="22"/>
+          <rect x="420" y="235" width="120" height="20"/><rect x="445" y="216" width="66" height="19"/>
+          <rect x="60" y="330" width="110" height="18"/><rect x="84" y="314" width="58" height="16"/>
+          <rect x="1240" y="215" width="130" height="20"/><rect x="1268" y="196" width="72" height="19"/>
+        </g>
+        <!-- far mountains -->
+        <polygon points="0,565 170,478 330,548 520,462 690,550 880,478 1060,548 1240,468 1440,550 1440,565" fill="#667fa3"/>
+        <!-- mesas -->
+        <polygon points="0,565 0,502 150,502 172,565" fill="#a2603c"/>
+        <polygon points="1440,565 1440,492 1205,492 1182,565" fill="#96552f"/>
+        <!-- desert ground -->
+        <rect x="0" y="565" width="1440" height="335" fill="#cf9450"/>
+        <rect x="90" y="640" width="120" height="10" fill="#bd813f"/>
+        <rect x="1150" y="660" width="150" height="10" fill="#bd813f"/>
+        <rect x="240" y="760" width="90" height="9" fill="#bd813f"/>
+        <rect x="1020" y="800" width="130" height="10" fill="#bd813f"/>
+        <rect x="480" y="610" width="70" height="8" fill="#bd813f"/>
+        <!-- telephone poles receding on the left -->
+        <g fill="#2b2b26">
+          <rect x="618" y="724" width="7" height="96"/><rect x="600" y="730" width="43" height="5"/>
+          <rect x="652" y="668" width="5" height="66"/><rect x="638" y="673" width="32" height="4"/>
+          <rect x="678" y="628" width="4" height="44"/><rect x="667" y="632" width="24" height="3"/>
+        </g>
+        <!-- cacti -->
+        <g fill="#3f7a3a">
+          <rect x="1052" y="676" width="16" height="76"/><rect x="1032" y="700" width="12" height="30"/><rect x="1032" y="700" width="32" height="12"/><rect x="1076" y="690" width="12" height="34"/><rect x="1056" y="690" width="32" height="12"/>
+          <rect x="1268" y="770" width="12" height="54"/><rect x="1252" y="788" width="9" height="22"/><rect x="1252" y="788" width="24" height="9"/>
+          <rect x="298" y="742" width="13" height="60"/><rect x="282" y="760" width="10" height="24"/><rect x="282" y="760" width="26" height="10"/>
+        </g>
+        <!-- highway to the horizon -->
+        <polygon points="596,900 844,900 740,565 700,565" fill="#35322c"/>
+        <polygon points="596,900 606,900 706,565 700,565" fill="#f3e9d2"/>
+        <polygon points="834,900 844,900 740,565 734,565" fill="#f3e9d2"/>
+        <g class="dashes" fill="#f6d47c">
+          <polygon points="718,600 722,600 722,616 718,616"/>
+          <polygon points="717,652 723,652 724,676 716,676"/>
+          <polygon points="715,724 725,724 727,758 713,758"/>
+          <polygon points="712,822 728,822 731,868 709,868"/>
+        </g>
+        <!-- route sign -->
+        <g>
+          <rect x="1116" y="636" width="7" height="86" fill="#2b2b26"/>
+          <path d="M1120 574 L1168 582 V612 C1168 636 1150 652 1120 662 C1090 652 1072 636 1072 612 V582 Z" fill="#f8f4e6" stroke="#262019" stroke-width="4"/>
+          <rect x="1072" y="596" width="96" height="4" fill="#262019"/>
+          <text x="1120" y="642" text-anchor="middle" font-family="Silkscreen, monospace" font-weight="700" font-size="30" fill="#262019">66</text>
+        </g>
+        <!-- diner sign -->
+        <g>
+          <rect x="238" y="600" width="6" height="80" fill="#2b2b26"/>
+          <rect x="186" y="556" width="110" height="46" fill="#1c2733" stroke="#0d141c" stroke-width="4"/>
+          <text x="241" y="588" text-anchor="middle" font-family="Silkscreen, monospace" font-size="21" fill="#ffd23f">DINER</text>
+        </g>
+        <!-- the car, driving on the road: perfectly level side profile —
+             flat roof, trunk and hood decks at the SAME height (y=32),
+             flat rocker line (y=50), both wheels at cy=50 with their
+             bottoms on one horizontal line (y=62), centred on the road -->
+        <g transform="translate(661,786)">
+          <g id="scene-car-bob">
+            <ellipse cx="59" cy="63" rx="64" ry="4" fill="#1d1b17" opacity="0.5"/>
+            <circle class="puff" cx="-6" cy="44" r="5" fill="#e8e2d2"/>
+            <circle class="puff p2" cx="-6" cy="44" r="6.5" fill="#e8e2d2"/>
+            <circle class="puff p3" cx="-6" cy="44" r="4" fill="#e8e2d2"/>
+            <path d="M4 50 L4 32 L28 32 L38 12 L78 12 L88 32 L114 32 L114 50 Z" fill="#e4571d"/>
+            <rect x="43" y="16" width="14" height="10" fill="#bfe3f2"/>
+            <rect x="61" y="16" width="13" height="10" fill="#bfe3f2"/>
+            <g class="wheelspin"><circle cx="28" cy="50" r="12" fill="#14213d"/><rect x="26.4" y="39.5" width="3.2" height="21" fill="#fdf6e9"/><rect x="17.5" y="48.4" width="21" height="3.2" fill="#fdf6e9"/></g>
+            <g class="wheelspin"><circle cx="90" cy="50" r="12" fill="#14213d"/><rect x="88.4" y="39.5" width="3.2" height="21" fill="#fdf6e9"/><rect x="79.5" y="48.4" width="21" height="3.2" fill="#fdf6e9"/></g>
+          </g>
+        </g>
+      </svg>
+      <div class="anim-layer" id="anim-layer" aria-hidden="true"></div>
+    </div>
+    <div id="danger-vignette" aria-hidden="true"></div>
+    <div id="scene-headline" aria-hidden="true"><div class="hl-main" id="hl-main"></div><div class="hl-sub" id="hl-sub"></div></div>
+    <div id="sound-hint" role="button" tabindex="0" aria-label="Tap for sound"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e9a13b"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 6.5c2.4 2.6 2.4 8.4 0 11" stroke="#e9a13b" stroke-width="2" fill="none" stroke-linecap="round"/></svg> TAP FOR SOUND</div>
+
+    <!-- ================= TOP BAR ================= -->
+    <div class="topbar">
+      <button class="icon-btn" id="btn-menu" aria-label="Open menu">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="2.6" fill="currentColor"/><rect x="2" y="8.7" width="16" height="2.6" fill="currentColor"/><rect x="2" y="13.4" width="16" height="2.6" fill="currentColor"/></svg>
+      </button>
+      <div class="topbar-right">
+        <div class="streak-chip" id="streak-chip" title="Your daily streak">Streak: 0 days</div>
+        <button class="icon-btn" id="btn-sound" aria-label="Toggle sound">
+          <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9c1.2 1 1.2 5 0 6M18.5 6.5c2.4 2.6 2.4 8.4 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          <svg id="sound-icon-off" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-how-top" aria-label="How to play">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><text x="9" y="14.5" text-anchor="middle" font-family="Silkscreen, monospace" font-weight="700" font-size="15" fill="currentColor">?</text></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= DRAWER ================= -->
+    <div class="scrim" id="scrim"></div>
+    <aside class="drawer" id="drawer" aria-label="Site menu">
+      <div class="drawer-head">
+        <button class="brand" id="brand-home" aria-label="Milepost home">
+          <svg width="26" height="29" viewBox="0 0 40 44" aria-hidden="true" style="color:var(--sun)"><path d="M20 2.5 36.5 6v13.5c0 10.8-6.9 18.4-16.5 22C10.4 37.9 3.5 30.3 3.5 19.5V6Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3.5 12.5h33" stroke="currentColor" stroke-width="3"/></svg>
+          <span>Milepost</span>
+        </button>
+        <button class="icon-btn" id="btn-menu-close" aria-label="Close menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2 L14 14 M14 2 L2 14" stroke="currentColor" stroke-width="2.4"/></svg>
+        </button>
+      </div>
+      <nav aria-label="Main">
+        <button class="drawer-link cta" data-nav="play">Play today's game <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="unlimited">Unlimited practice <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="how">How to Play <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="archive">Archive <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="album">Postcard Album <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="like">Games Like Krillion <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="faq">FAQ <span class="arr">→</span></button>
+        <button class="drawer-link" data-nav="about">About <span class="arr">→</span></button>
+      </nav>
+      <div class="drawer-foot">A new game every day at midnight Eastern. Free, no account needed.<br /><span style="font-family:'Silkscreen',monospace;font-size:.68rem;letter-spacing:.14em;color:var(--gold)">MILEPOST · NIGHT DRIVE EDITION</span></div>
+    </aside>
+
+    <!-- ================= FULL-SCREEN GRID MENU ================= -->
+    <div class="grid-menu" id="grid-menu" role="dialog" aria-label="Game menu">
+      <div class="gm-head">
+        <span class="gm-brand">MILEPOST</span>
+        <button class="icon-btn" id="btn-gm-close" aria-label="Close menu">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2 L14 14 M14 2 L2 14" stroke="currentColor" stroke-width="2.4"/></svg>
+        </button>
+      </div>
+      <p class="gm-note">Heads up: your timer keeps running while the menu is open.</p>
+      <div class="gm-grid">
+        <button class="gm-tile hot" data-gm="play"><b>Daily Drive</b><span>Today's seven prompts — one shot a day</span></button>
+        <button class="gm-tile" data-gm="unlimited"><b>Unlimited</b><span>Random prompts, practice any time</span></button>
+        <button class="gm-tile" data-gm="gift"><b>Gift Box</b><span>Open today's gift on the home road</span></button>
+        <button class="gm-tile" data-gm="album"><b>Postcard Album</b><span>The landmarks you've collected</span></button>
+        <button class="gm-tile" data-gm="archive"><b>Archive</b><span>Replay the last 14 daily drives</span></button>
+        <button class="gm-tile" data-gm="challenge"><b>Challenge a Friend</b><span>Send your miles and dare them to beat you</span></button>
+        <button class="gm-tile" data-gm="how"><b>How to Play</b><span>Rarer answers drive further — the full rules</span></button>
+        <button class="gm-tile" data-gm="faq"><b>FAQ</b><span>Scoring, streaks and reset times</span></button>
+        <button class="gm-tile" data-gm="about"><b>About</b><span>What Milepost is and how it works</span></button>
+      </div>
+      <div class="gm-settings">
+        <h3>Settings</h3>
+        <div class="gm-set-row">
+          <button class="toggle-btn" id="toggle-sound">Sound effects <span class="t-state" id="sound-state">ON</span></button>
+          <button class="toggle-btn" id="toggle-voice">Voice (reads prompts aloud) <span class="t-state" id="voice-state">ON</span></button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- ================= HOME ================= -->
+      <div id="view-home">
+        <div class="stage">
+          <div>
+            <div class="logo">MILEPOST</div>
+            <div class="tagline">THE DAILY ROAD TRIP</div>
+            <p class="rules-line">7 prompts · 25 seconds each · rarer answers drive further</p>
+            <div class="date-line" id="hero-date">Today</div>
+            <div class="challenge-banner" id="challenge-banner" role="status"></div>
+            <div class="signboards" aria-label="How rarity scores, shown as roadside signs">
+              <div class="sb-title">ROADSIDE LESSON — <b>NAME A PIZZA TOPPING</b> · RARER ANSWER, FURTHER DRIVE</div>
+              <div class="sb-grid">
+                <div class="sb-sign" style="--tc:#a89f8d"><span class="sb-pts">10</span><span class="sb-ans">Pepperoni</span><span class="sb-tier">EVERYONE SAID IT</span></div>
+                <div class="sb-sign" style="--tc:#e07a3f"><span class="sb-pts">15</span><span class="sb-ans">Mushrooms</span><span class="sb-tier">TOO OBVIOUS</span></div>
+                <div class="sb-sign" style="--tc:#e9a13b"><span class="sb-pts">30</span><span class="sb-ans">Pineapple</span><span class="sb-tier">COMMON</span></div>
+                <div class="sb-sign" style="--tc:#5b9bd5"><span class="sb-pts">60</span><span class="sb-ans">Anchovies</span><span class="sb-tier">UNCOMMON</span></div>
+                <div class="sb-sign" style="--tc:#a678d8"><span class="sb-pts">85</span><span class="sb-ans">Prosciutto</span><span class="sb-tier">SLEEPER</span></div>
+                <div class="sb-sign" style="--tc:#e9a13b"><span class="sb-pts">100</span><span class="sb-ans">Broccoli rabe</span><span class="sb-tier">GOLDEN MILEPOST</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="home-bottom">
+            <div class="home-extras">
+              <div class="passenger-card" id="passenger-card">
+                <span class="pc-tag">PASSENGER OF THE DAY</span>
+                <b id="passenger-name">Riding with you today</b>
+                <p id="passenger-line">Loading your passenger…</p>
+                <p class="pc-bonus" id="passenger-bonus"></p>
+              </div>
+              <div class="gift-card" id="gift-card">
+                <span class="pc-tag">DAILY GIFT</span>
+                <b><span class="gift-box-art" aria-hidden="true">🎁</span> Open today's gift</b>
+                <p id="gift-text">A new gift is waiting at today's milepost — a postcard stamp or a passenger card.</p>
+                <button class="gift-btn" id="btn-gift">OPEN YOUR GIFT</button>
+              </div>
+            </div>
+            <div id="hero-cta">
+              <button class="mode-card" id="btn-play-unlimited">
+                <span class="mc-tag">PRACTICE</span>
+                <span class="mc-main"><b>UNLIMITED MODE</b><span>Random prompts, no clock pressure on your streak</span></span>
+                <span class="mc-streak"><b id="unl-streak">0</b><span>DAY STREAK</span></span>
+              </button>
+              <div style="height:12px"></div>
+              <button class="btn-start" id="btn-play-daily"><span class="chev">▼</span> START THE DRIVE <span class="chev">▼</span></button>
+            </div>
+            <div class="played-card hidden" id="played-card">
+              <h3>You've already played today</h3>
+              <div class="big"><span id="played-miles">0</span> miles</div>
+              <p>Come back for a fresh set of questions. New game in <span class="countdown" id="countdown">--:--:--</span> (midnight Eastern).</p>
+              <p style="margin:12px 0 0"><button class="btn btn-cream btn-small" id="btn-view-result">See today's result</button>
+              <button class="btn btn-outline-cream btn-small" id="btn-play-unlimited2">Practice in Unlimited</button></p>
+            </div>
+            <div class="drive-num" id="drive-num">DRIVE #1</div>
+            <div class="small-row">
+              <button class="btn-scene" data-nav="archive">ARCHIVE</button>
+              <button class="btn-scene" data-nav="how">HOW TO PLAY</button>
+              <button class="btn-scene" data-nav="unlimited">UNLIMITED ∞</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="below">
+          <div class="wrap">
+            <section class="block" aria-labelledby="ladder-h">
+              <h2 id="ladder-h">Rarer answer, more miles</h2>
+              <p class="lede">Every correct answer lands in one of six rarity tiers. One point equals one mile, and a perfect game drives the full 700 miles from home to the Pacific — and today's passenger can add a double-miles bonus on top.</p>
+              <div class="tier-ladder" id="tier-ladder"></div>
+            </section>
+
+            <section class="block" id="yesterday-block" aria-labelledby="yday-h">
+              <h2 id="yday-h">Yesterday's rarest answers</h2>
+              <p class="lede">The 100-point “Golden Milepost” answers from yesterday's game — the ones almost nobody thought of. Today's answers stay secret until tomorrow, so the daily game stays fair.</p>
+              <div class="yday" id="yday-list"></div>
+            </section>
+
+            <section class="block" id="album" aria-labelledby="album-h">
+              <h2 id="album-h">Postcard album</h2>
+              <p class="lede">Reach a landmark in the daily game — or find a stamp in the daily gift — and its postcard joins your album. Five landmarks, one whole road trip to collect.</p>
+              <div class="album-grid" id="album-grid"></div>
+            </section>
+
+            <section class="block" id="how" aria-labelledby="how-h">
+              <h2 id="how-h">How to play</h2>
+              <p class="lede">It takes two minutes. There are no wrong answers to fear — only common ones.</p>
+              <div class="grid2">
+                <div class="card">
+                  <div class="steps">
+                    <div class="step"><div class="n">1</div><p><strong>Read the prompt.</strong> Things like “Name a pizza topping” or “Name a US state capital.” Every prompt has dozens of correct answers.</p></div>
+                    <div class="step"><div class="n">2</div><p><strong>Think past the obvious.</strong> The first answer that pops into your head is the one everyone else will give — and it scores the least.</p></div>
+                    <div class="step"><div class="n">3</div><p><strong>Type your answer in 25 seconds.</strong> Spelling is forgiving and nicknames count. If your answer isn't on our list, you'll get to try another while the clock runs.</p></div>
+                    <div class="step"><div class="n">4</div><p><strong>Drive.</strong> Your points become miles. Seven questions, up to 700 miles — 800 on a perfect day with your passenger's double-miles bonus — one road trip across America. A new game drops every day at midnight Eastern, and there's one daily attempt — make it count.</p></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="example" role="group" aria-label="Worked example">
+                    <h3 style="margin-bottom:8px">Worked example: “Name a pizza topping”</h3>
+                    <table>
+                      <tr><th>Your answer</th><th>Tier</th><th>Points</th></tr>
+                      <tr><td>Pepperoni</td><td>Everyone Said It</td><td class="pts">10</td></tr>
+                      <tr><td>Mushrooms</td><td>Too Obvious</td><td class="pts">15</td></tr>
+                      <tr><td>Anchovies</td><td>Uncommon</td><td class="pts">60</td></tr>
+                      <tr><td>Prosciutto</td><td>Sleeper</td><td class="pts">85</td></tr>
+                      <tr><td>Broccoli rabe</td><td>Golden Milepost</td><td class="pts">100</td></tr>
+                    </table>
+                    <p style="margin:10px 0 0;color:var(--ink-soft)">Same question, same “correct” — wildly different scores. That's the whole game: don't be wrong, be rare.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="block" id="archive" aria-labelledby="archive-h">
+              <h2 id="archive-h">Archive</h2>
+              <p class="lede">Missed a day? Replay past daily games here. Archive games are practice — they don't change your streak.</p>
+              <div class="archive-list" id="archive-list"></div>
+            </section>
+
+            <section class="block" id="like-krillion" aria-labelledby="lk-h">
+              <h2 id="lk-h">Games like Krillion</h2>
+              <p class="lede">Searching for games like Krillion? You're in the right genre. Milepost is a free daily rare-answer game built on the same joyful idea: open-ended questions where an uncommon correct answer beats the obvious one.</p>
+              <div class="card">
+                <p><strong>What's the same:</strong> one new set of questions every day, the same set for every player, rarity-based scoring, and a spoiler-free result you can share with friends to compare.</p>
+                <p><strong>What's different here:</strong> Milepost turns your points into a road trip — every point is a mile driven across America, past Chicago, the Grand Canyon and Las Vegas, all the way to the Pacific. The questions, tiers, art and scoring are our own, written for American players, and there's an Unlimited practice mode plus a full archive of past games.</p>
+                <p style="margin-bottom:14px">If you enjoy Krillion's “think of the answer nobody else will” thrill, Milepost gives you a fresh daily route to drive.</p>
+                <button class="btn btn-sun btn-small" id="btn-play-like">Play today's Milepost</button>
+                <p style="margin:14px 0 0;font-size:.85rem;color:var(--ink-soft)">Milepost is an independent game and is not affiliated with Krillion.</p>
+              </div>
+            </section>
+
+            <section class="block" id="faq" aria-labelledby="faq-h">
+              <h2 id="faq-h">Frequently asked questions</h2>
+              <p class="lede">Everything people ask about the daily rare-answer game.</p>
+              <details class="faq"><summary>What is the daily rare-answer game?</summary><p>It's a daily trivia format where questions have many correct answers, and you score more for answers fewer people think of. Milepost is one of these games: seven open-ended prompts a day, rarity tiers from “Everyone Said It” (10 points) up to “Golden Milepost” (100 points), and your total becomes miles on a road trip across America.</p></details>
+              <details class="faq"><summary>How do you play Milepost?</summary><p>Read a prompt, type any correct answer within 25 seconds, and try to pick one other players won't think of. Rare answers score up to 100 points each. After seven questions your points convert to miles — 700 is a perfect game, and your Passenger of the Day can push it to 800 with a double-miles bonus on their favourite category. See the full rules in How to Play above.</p></details>
+              <details class="faq"><summary>Is Milepost free?</summary><p>Yes. Milepost is completely free to play — the daily game, Unlimited practice mode and the archive. No account, no sign-up, no download.</p></details>
+              <details class="faq"><summary>When does the new game come out?</summary><p>A new Milepost game is released every day at midnight US Eastern time. Every player gets the same seven questions that day, and you get one attempt at the daily game.</p></details>
+              <details class="faq"><summary>What is a “Golden Milepost” answer?</summary><p>It's the rarest tier — a correct answer so uncommon that almost nobody thinks of it, worth the maximum 100 points (100 miles) for that question. Every prompt has one or two hand-picked Golden Milepost answers.</p></details>
+              <details class="faq"><summary>What happens if my answer isn't accepted?</summary><p>If your answer isn't on our list, nothing is lost — you'll see “Not on the list — try another” and you can keep trying while the 25-second clock runs. Only running out of time scores zero for that question.</p></details>
+              <details class="faq"><summary>Can I play past games?</summary><p>Yes. The Archive lists previous daily games that you can replay any time for practice. Archive and Unlimited games don't affect your daily streak.</p></details>
+            </section>
+
+            <section class="block" id="about" aria-labelledby="about-h">
+              <h2 id="about-h">About Milepost</h2>
+              <div class="card">
+                <p>Milepost is a daily word-and-trivia game about thinking differently. Most quiz games reward the one right answer; Milepost rewards the right answer nobody else finds. Every day at midnight Eastern, a new set of seven prompts appears — the same for everyone — spanning movies, sports, food, geography, music, science and everyday American life.</p>
+                <p>Your score becomes a road trip: points turn into miles, carrying your car from your hometown past Chicago, the Grand Canyon, Las Vegas and Route 66, all the way to Los Angeles and the Pacific Ocean. A perfect game means you found the rarest answer every single time — and with your passenger's bonus, the odometer can run past 700, up to 800 miles.</p>
+                <p style="margin-bottom:0">Milepost is free, needs no account, and takes about two minutes a day. Keep your streak alive, share your miles, and challenge your friends: how far can they get?</p>
+              </div>
+            </section>
+          </div>
+          <div style="height:56px"></div>
+        </div>
+      </div>
+
+      <!-- ================= GAME ================= -->
+      <div id="view-game">
+        <div class="stage">
+          <div class="game-wrap">
+            <div class="hud">
+              <div class="hud-chip"><small>MILES</small><b id="hud-miles">0</b></div>
+              <div class="hud-mid">
+                <div class="hud-squares" id="hud-squares" aria-hidden="true"><span class="hsq"></span><span class="hsq"></span><span class="hsq"></span><span class="hsq"></span><span class="hsq"></span><span class="hsq"></span><span class="hsq"></span></div>
+                <div class="hud-mode" id="game-mode-label">Milepost #1</div>
+              </div>
+              <div class="hud-chip"><small>SCORE</small><b class="gold" id="hud-score">0</b></div>
+            </div>
+            <div class="game-passenger" id="game-passenger"></div>
+            <div class="roll-status" id="roll-status" role="status"></div>
+            <div class="rail" id="game-rail" aria-hidden="true">
+              <div class="rail-line"></div>
+              <div class="rail-you" id="game-rail-you" style="bottom:0%">◀ YOU</div>
+              <div class="rail-car" id="game-rail-car" style="bottom:0%">
+                <svg width="34" height="20" viewBox="0 0 48 28"><path d="M3 22 L3 13 L13 13 L18 5 L30 5 L35 13 L45 13 L45 22 Z" fill="#e4571d"/><rect x="19.5" y="7.5" width="4.5" height="4" rx="1" fill="#bfe3f2"/><rect x="25.5" y="7.5" width="4" height="4" rx="1" fill="#bfe3f2"/><circle cx="12" cy="22" r="4.5" fill="#14213d"/><circle cx="36" cy="22" r="4.5" fill="#14213d"/></svg>
+              </div>
+            </div>
+            <div class="prompt-card" id="prompt-card">
+              <div class="prompt-top">
+                <span class="prompt-count" id="prompt-count">PROMPT 1 OF 7</span>
+                <span class="cat-chip" id="prompt-cat">Category</span>
+              </div>
+              <h2 id="prompt-text">Prompt</h2>
+              <div class="prompt-sub">▼ rarer answers drive further ▼</div>
+              <div class="reveal" id="reveal">
+                <span class="stamp" id="reveal-tier">Tier</span>
+                <div class="pts-line" id="reveal-pts"></div>
+                <div class="gave" id="reveal-gave"></div>
+                <div class="rarer" id="reveal-rarer"></div>
+                <div class="next-row"><button class="btn btn-white" id="btn-next">Next question</button></div>
+              </div>
+            </div>
+            <div class="route-card game-route">
+              <div class="route-head"><strong id="route-status">You're at Hometown</strong><span id="route-miles">0 / 700 miles</span></div>
+              <div class="track" id="game-track"></div>
+              <div class="mile-labels" id="game-labels"></div>
+            </div>
+            <div class="quit-row"><button id="btn-quit">Quit this game</button></div>
+          </div>
+        </div>
+        <div class="bottom-bar waiting" id="bottom-bar">
+          <div class="bottom-inner">
+            <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+            <form class="answer-form" id="answer-form" autocomplete="off">
+              <div class="timer-ring" id="timer-ring" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                  <circle class="ring-bg" cx="26" cy="26" r="20" fill="none" stroke-width="5"/>
+                  <circle class="ring-fg" id="timer-ring-fg" cx="26" cy="26" r="20" fill="none" stroke-width="5" stroke-dasharray="125.66" stroke-dashoffset="0" stroke-linecap="butt"/>
+                </svg>
+                <span id="timer-num">25</span>
+              </div>
+              <input id="answer-input" type="text" placeholder="type one answer…" aria-label="Your answer" enterkeyhint="go" />
+              <button class="btn-drive" type="submit">DRIVE</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= RESULT ================= -->
+      <div id="view-result">
+        <div class="stage">
+          <div class="result-hero">
+            <div class="r-label" id="result-label">Milepost #1</div>
+            <div class="miles"><span id="result-miles">0</span><small> MILES</small></div>
+            <div class="landmark" id="result-landmark"></div>
+            <div class="emoji-grid" id="result-grid" aria-label="Per-question results"></div>
+            <div class="r-streak" id="result-streak"></div>
+            <div class="r-count" id="result-countdown"></div>
+          </div>
+          <div class="route-card result-route">
+            <div class="track" id="result-track"></div>
+            <div class="mile-labels" id="result-labels"></div>
+          </div>
+          <div class="stamp-celebration" id="result-stamp"></div>
+          <div class="challenge-result" id="result-challenge"></div>
+          <div class="breakdown" id="result-breakdown"></div>
+          <div class="share-row">
+            <button class="btn btn-sun" id="btn-share">Share my result</button>
+            <button class="btn btn-navy" id="btn-challenge" style="background:var(--gold);color:#1c2733;border-color:#0d141c">Challenge a friend</button>
+            <a class="btn btn-cream" id="btn-share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn-outline-cream" id="btn-share-x" href="#" target="_blank" rel="noopener">Post on X</a>
+          </div>
+          <div class="copied-note" id="copied-note"></div>
+          <div class="share-row" style="margin-top:6px">
+            <button class="btn btn-navy" id="btn-result-unlimited" style="background:var(--panel);border:2px solid var(--panel-edge);color:var(--cream)">Play Unlimited</button>
+            <button class="btn btn-outline-cream" id="btn-result-home">Back to home</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="roadline" aria-hidden="true" style="position:relative;z-index:1"></div>
+    <footer class="site">
+      <div class="wrap">
+        <a class="brand" href="#" id="brand-home2">
+          <svg width="26" height="29" viewBox="0 0 40 44" aria-hidden="true" style="color:var(--gold)"><path d="M20 2.5 36.5 6v13.5c0 10.8-6.9 18.4-16.5 22C10.4 37.9 3.5 30.3 3.5 19.5V6Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M3.5 12.5h33" stroke="currentColor" stroke-width="3"/></svg>
+          <span>Milepost<small>The daily rare-answer game</small></span>
+        </a>
+        <p>A new game every day at midnight Eastern. Free to play, no account needed — just bring the answer nobody else thinks of, and challenge your friends to drive further than you.</p>
+        <p style="font-size:.85rem">© <span id="year"></span> Milepost. An independent game; not affiliated with Krillion.</p>
+      </div>
+    </footer>
+    <script>
+    /* ============================================================
+       Milepost — question bank.
+       To rename the brand later, change BRAND below and the visible
+       "Milepost" text in the HTML head/header.
+       Each answer string is "Display name|alias|alias".
+       Tiers: 10 Everyone Said It · 15 Too Obvious · 30 Common ·
+              60 Uncommon · 85 Sleeper · 100 Milepost!
+       ============================================================ */
+    var BRAND = "Milepost";
+    function P(cat,q,t10,t15,t30,t60,t85,t100){return{cat:cat,q:q,tiers:{"10":t10,"15":t15,"30":t30,"60":t60,"85":t85,"100":t100}};}
+    var BANK=[
+    /* ---------- Movies & TV ---------- */
+    P("Movies & TV","Name a movie with a car chase",
+      ["Fast & Furious|Fast and Furious","Mad Max: Fury Road|Mad Max Fury Road"],
+      ["The Fast and the Furious","John Wick: Chapter 4|John Wick 4|John Wick","The Italian Job","Gone in 60 Seconds"],
+      ["Baby Driver","The Transporter|Transporter","Drive","Ford v Ferrari","Need for Speed"],
+      ["Bullitt","Ronin","The French Connection","Death Race","The Bourne Identity"],
+      ["Vanishing Point","To Live and Die in L.A.|To Live and Die in LA","The Driver","Dirty Mary, Crazy Larry|Dirty Mary Crazy Larry"],
+      ["The Seven-Ups|Seven Ups","Duel"]),
+    P("Movies & TV","Name a TV show set in a hospital",
+      ["Grey's Anatomy|Greys Anatomy","ER"],
+      ["House|House M.D.|House MD","Scrubs","The Good Doctor"],
+      ["Chicago Med","New Amsterdam","The Resident","Private Practice","Call the Midwife"],
+      ["St. Elsewhere","Doogie Howser, M.D.|Doogie Howser","Nurse Jackie","Code Black","Doc Martin"],
+      ["M*A*S*H|MASH","Trapper John, M.D.|Trapper John","Medical Center"],
+      ["Ben Casey","Dr. Kildare"]),
+    P("Movies & TV","Name an animated movie with a princess",
+      ["Frozen","Moana"],
+      ["Tangled","Beauty and the Beast","Cinderella"],
+      ["The Little Mermaid","Aladdin","Mulan","Brave","Snow White and the Seven Dwarfs|Snow White"],
+      ["The Princess and the Frog","Sleeping Beauty","Anastasia","Enchanted","The Swan Princess"],
+      ["Thumbelina","The Tale of the Princess Kaguya|Princess Kaguya","Castle in the Sky","Nausicaä of the Valley of the Wind|Nausicaa"],
+      ["The Snow Queen","Sita Sings the Blues"]),
+    P("Movies & TV","Name a movie starring Tom Hanks",
+      ["Forrest Gump","Toy Story"],
+      ["Cast Away","Big","Saving Private Ryan"],
+      ["Apollo 13","The Green Mile","Sleepless in Seattle","A League of Their Own","Philadelphia"],
+      ["Captain Phillips","Sully","Bridge of Spies","The Terminal","Road to Perdition"],
+      ["Joe Versus the Volcano","The Money Pit","Bachelor Party","Dragnet"],
+      ["The 'Burbs|The Burbs","Mazes and Monsters"]),
+    P("Movies & TV","Name a TV detective or crime show",
+      ["Law & Order|Law and Order","NCIS"],
+      ["CSI|CSI: Crime Scene Investigation","Criminal Minds","Blue Bloods"],
+      ["The Rookie","Castle","Bones","Elementary","Sherlock"],
+      ["Columbo","Monk","Psych","The Mentalist","Without a Trace"],
+      ["Homicide: Life on the Street|Homicide","Kojak","The Rockford Files","Moonlighting"],
+      ["Police Story","T.J. Hooker|TJ Hooker"]),
+    P("Movies & TV","Name a superhero movie",
+      ["Avengers: Endgame|Endgame","Spider-Man: No Way Home|No Way Home"],
+      ["The Dark Knight","Iron Man","Black Panther"],
+      ["Wonder Woman","Guardians of the Galaxy","Deadpool","The Batman","X-Men"],
+      ["Logan","Blade","Hellboy","The Incredibles","Shazam!|Shazam"],
+      ["Darkman","The Rocketeer","Unbreakable","Chronicle"],
+      ["Mystery Men","The Meteor Man"]),
+    /* ---------- Sports ---------- */
+    P("Sports","Name an NFL team",
+      ["Dallas Cowboys|Cowboys","Kansas City Chiefs|Chiefs"],
+      ["Green Bay Packers|Packers","New England Patriots|Patriots","San Francisco 49ers|49ers|Niners"],
+      ["Philadelphia Eagles|Eagles","Buffalo Bills|Bills","Denver Broncos|Broncos","Seattle Seahawks|Seahawks","Pittsburgh Steelers|Steelers"],
+      ["Cincinnati Bengals|Bengals","Jacksonville Jaguars|Jaguars","Arizona Cardinals|Cardinals","Tennessee Titans|Titans","Carolina Panthers|Panthers"],
+      ["Houston Texans|Texans","Los Angeles Chargers|Chargers","New York Jets|Jets","Cleveland Browns|Browns"],
+      ["Indianapolis Colts|Colts","Atlanta Falcons|Falcons"]),
+    P("Sports","Name a sport played with a ball",
+      ["Football","Basketball"],
+      ["Baseball","Soccer","Tennis"],
+      ["Volleyball","Softball","Golf","Bowling","Rugby"],
+      ["Lacrosse","Cricket","Table Tennis|Ping Pong","Water Polo","Handball"],
+      ["Dodgeball","Kickball","Pickleball","Racquetball","Squash"],
+      ["Polo","Gaelic Football"]),
+    P("Sports","Name a Major League Baseball team",
+      ["New York Yankees|Yankees","Los Angeles Dodgers|Dodgers"],
+      ["Boston Red Sox|Red Sox","Chicago Cubs|Cubs","Houston Astros|Astros"],
+      ["Atlanta Braves|Braves","New York Mets|Mets","San Francisco Giants|Giants","St. Louis Cardinals|Cardinals","Texas Rangers|Rangers"],
+      ["Seattle Mariners|Mariners","San Diego Padres|Padres","Toronto Blue Jays|Blue Jays","Minnesota Twins|Twins","Colorado Rockies|Rockies"],
+      ["Milwaukee Brewers|Brewers","Baltimore Orioles|Orioles","Cincinnati Reds|Reds","Arizona Diamondbacks|Diamondbacks|D-backs|DBacks"],
+      ["Oakland Athletics|Athletics|A's|As","Tampa Bay Rays|Rays"]),
+    P("Sports","Name an Olympic sport",
+      ["Swimming","Track and Field|Athletics|Track"],
+      ["Gymnastics","Basketball","Soccer"],
+      ["Volleyball","Boxing","Wrestling","Cycling","Tennis"],
+      ["Fencing","Archery","Weightlifting","Judo","Rowing"],
+      ["Modern Pentathlon","Triathlon","Taekwondo","Badminton","Handball"],
+      ["Sport Climbing|Climbing","Breaking|Breakdancing|Breakdance"]),
+    P("Sports","Name a famous basketball player",
+      ["LeBron James|LeBron|King James","Michael Jordan|Jordan|MJ"],
+      ["Stephen Curry|Steph Curry|Curry","Kobe Bryant|Kobe","Shaquille O'Neal|Shaq|Shaquille ONeal"],
+      ["Kevin Durant|KD","Giannis Antetokounmpo|Giannis","Larry Bird","Magic Johnson","Tim Duncan"],
+      ["Dirk Nowitzki","Kareem Abdul-Jabbar|Kareem","Wilt Chamberlain","Bill Russell","Charles Barkley"],
+      ["Hakeem Olajuwon","Scottie Pippen","Allen Iverson","Dwyane Wade"],
+      ["Bob Cousy","Elgin Baylor"]),
+    P("Sports","Name a sport played in or on the water",
+      ["Swimming","Surfing"],
+      ["Water Polo","Diving","Kayaking"],
+      ["Canoeing","Rowing","Snorkeling","Scuba Diving","Sailing"],
+      ["Wakeboarding","Kitesurfing","Whitewater Rafting|Rafting","Artistic Swimming|Synchronized Swimming","Stand-Up Paddleboarding|Paddleboarding"],
+      ["Freediving|Free Diving","Bodyboarding","Canoe Slalom","Sea Kayaking"],
+      ["Finswimming","Spearfishing"]),
+    /* ---------- Food & Drink ---------- */
+    P("Food & Drink","Name a breakfast food",
+      ["Eggs","Pancakes"],
+      ["Bacon","Cereal","Toast"],
+      ["Waffles","Oatmeal","French Toast","Hash Browns","Bagel"],
+      ["Grits","Biscuits and Gravy","Eggs Benedict","Frittata","Breakfast Burrito"],
+      ["Shakshuka","Congee","Idli","Huevos Rancheros"],
+      ["Kedgeree","Loco Moco"]),
+    P("Food & Drink","Name a pizza topping",
+      ["Pepperoni","Cheese"],
+      ["Mushrooms","Sausage","Bell Peppers|Peppers"],
+      ["Onions","Olives","Bacon","Pineapple","Ham"],
+      ["Anchovies","Jalapeños|Jalapenos","Spinach","Artichoke Hearts|Artichokes","BBQ Chicken"],
+      ["Prosciutto","Goat Cheese","Fig","Arugula","Clams"],
+      ["Broccoli Rabe","Escargot|Snails"]),
+    P("Food & Drink","Name a fast food chain",
+      ["McDonald's|McDonalds|Mickey Ds","Burger King"],
+      ["Wendy's|Wendys","Taco Bell","KFC"],
+      ["Chick-fil-A|Chick fil A|Chickfila","Subway","Domino's|Dominos","Pizza Hut","Five Guys"],
+      ["In-N-Out Burger|In N Out|In-N-Out","Whataburger","Culver's|Culvers","Shake Shack","Jack in the Box"],
+      ["Bojangles","Zaxby's|Zaxbys","Raising Cane's|Raising Canes","Del Taco","White Castle"],
+      ["Braum's|Braums","Pal's|Pals"]),
+    P("Food & Drink","Name a soda brand",
+      ["Coca-Cola|Coke|Coca Cola","Pepsi"],
+      ["Sprite","Dr Pepper","Mountain Dew"],
+      ["Fanta","A&W Root Beer|A&W|AW Root Beer","7 Up|7UP","Sunkist","Canada Dry"],
+      ["Barq's|Barqs","Mello Yello","Fresca","Crush","Big Red"],
+      ["Cheerwine","Moxie","Vernors","Ale-8-One|Ale 8|Ale-8"],
+      ["Jolt Cola","Shasta"]),
+    P("Food & Drink","Name an ice cream flavor",
+      ["Vanilla","Chocolate"],
+      ["Strawberry","Mint Chocolate Chip","Cookies and Cream"],
+      ["Cookie Dough","Rocky Road","Butter Pecan","Coffee","Salted Caramel"],
+      ["Pistachio","Neapolitan","Moose Tracks","Rum Raisin","Birthday Cake"],
+      ["Spumoni","Tiger Tail","Superman","Bubblegum","Lavender"],
+      ["Teaberry","Grape-Nut|Grapenut|Grape Nut"]),
+    P("Food & Drink","Name a fruit",
+      ["Apple","Banana"],
+      ["Orange","Strawberry","Grapes|Grape"],
+      ["Watermelon","Mango","Peach","Pear","Pineapple"],
+      ["Kiwi","Fig","Pomegranate","Papaya","Plum"],
+      ["Dragon Fruit","Passion Fruit","Persimmon","Guava","Lychee"],
+      ["Rambutan","Ackee"]),
+    /* ---------- US Geography ---------- */
+    P("US Geography","Name a US state capital",
+      ["Austin","Sacramento"],
+      ["Denver","Phoenix","Atlanta"],
+      ["Boston","Nashville","Columbus","Richmond","Boise"],
+      ["Tallahassee","Augusta","Frankfort","Pierre","Carson City"],
+      ["Juneau","Helena","Bismarck","Cheyenne","Salem"],
+      ["Annapolis","Dover"]),
+    P("US Geography","Name a US state",
+      ["California","Texas"],
+      ["Florida","New York","Ohio"],
+      ["Georgia","Arizona","Colorado","Nevada","Oregon"],
+      ["Utah","Kansas","Nebraska","Arkansas","Mississippi"],
+      ["Idaho","West Virginia","New Hampshire","Maine","Montana"],
+      ["Rhode Island","Delaware"]),
+    P("US Geography","Name a river in the USA",
+      ["Mississippi River|Mississippi","Colorado River|Colorado"],
+      ["Missouri River|Missouri","Ohio River|Ohio","Rio Grande"],
+      ["Hudson River|Hudson","Columbia River|Columbia","Snake River|Snake","Yukon River|Yukon","Arkansas River|Arkansas"],
+      ["Red River","Potomac River|Potomac","Willamette River|Willamette","Susquehanna River|Susquehanna","Tennessee River|Tennessee"],
+      ["Merrimack River|Merrimack","Connecticut River|Connecticut","Brazos River|Brazos","Green River"],
+      ["Gila River|Gila","Pecos River|Pecos"]),
+    P("US Geography","Name a US national park",
+      ["Yellowstone","Grand Canyon"],
+      ["Yosemite","Zion","Grand Teton"],
+      ["Acadia","Glacier","Olympic","Arches","Bryce Canyon"],
+      ["Denali","Everglades","Joshua Tree","Shenandoah","Great Smoky Mountains|Smoky Mountains"],
+      ["Isle Royale","Dry Tortugas","North Cascades","Guadalupe Mountains"],
+      ["Gates of the Arctic","Kobuk Valley"]),
+    P("US Geography","Name a city in Texas",
+      ["Houston","Dallas"],
+      ["Austin","San Antonio","Fort Worth"],
+      ["El Paso","Arlington","Plano","Lubbock","Corpus Christi"],
+      ["Waco","Galveston","Amarillo","McAllen","Denton"],
+      ["Midland","Tyler","Abilene","Beaumont"],
+      ["Marfa","Luckenbach"]),
+    P("US Geography","Name a city on the US East Coast",
+      ["New York City|NYC|New York","Miami"],
+      ["Boston","Washington, D.C.|Washington DC|Washington|DC"],
+      ["Philadelphia","Baltimore","Charleston","Savannah","Jacksonville"],
+      ["Providence","New Haven","Norfolk","Wilmington","Portland, Maine|Portland Maine"],
+      ["Newport","Annapolis","St. Augustine|Saint Augustine","Bar Harbor","Virginia Beach"],
+      ["Beaufort","Key West"]),
+    /* ---------- Music ---------- */
+    P("Music","Name a band from the 90s",
+      ["Nirvana","Pearl Jam"],
+      ["Green Day","Red Hot Chili Peppers|RHCP","Smashing Pumpkins|The Smashing Pumpkins"],
+      ["Radiohead","Weezer","Soundgarden","Alice in Chains","Blink-182|Blink 182"],
+      ["Stone Temple Pilots","Bush","Live","Collective Soul","Gin Blossoms"],
+      ["Toad the Wet Sprocket","Candlebox","Sponge","Seven Mary Three"],
+      ["Hum","Failure"]),
+    P("Music","Name a musical instrument",
+      ["Guitar","Piano"],
+      ["Violin","Drums","Trumpet"],
+      ["Flute","Saxophone","Cello","Clarinet","Banjo"],
+      ["Oboe","French Horn","Trombone","Harmonica","Accordion"],
+      ["Bassoon","Didgeridoo","Theremin","Mandolin"],
+      ["Ondes Martenot","Glass Harmonica|Armonica"]),
+    P("Music","Name a music genre",
+      ["Pop","Rock"],
+      ["Hip Hop|Hip-Hop|Rap","Country","Jazz"],
+      ["Blues","EDM|Electronic|Electronic Dance Music","Folk","R&B|RNB|Rhythm and Blues","Heavy Metal|Metal"],
+      ["Reggae","Punk","Bluegrass","Gospel","Funk"],
+      ["Ska","Grunge","Disco","Americana","Zydeco"],
+      ["Shoegaze","Math Rock"]),
+    P("Music","Name a Beatles song",
+      ["Hey Jude","Let It Be"],
+      ["Yesterday","Come Together","Here Comes the Sun"],
+      ["A Hard Day's Night|Hard Days Night|A Hard Days Night","Help!|Help","Ticket to Ride","Norwegian Wood","Eleanor Rigby"],
+      ["Blackbird","In My Life","Strawberry Fields Forever","Penny Lane","Day Tripper"],
+      ["Rain","Tomorrow Never Knows","Julia","Dear Prudence"],
+      ["Cry Baby Cry","Long, Long, Long|Long Long Long"]),
+    P("Music","Name a country music singer",
+      ["Luke Combs","Morgan Wallen"],
+      ["Dolly Parton","Johnny Cash","Carrie Underwood"],
+      ["George Strait","Garth Brooks","Shania Twain","Tim McGraw","Kenny Chesney"],
+      ["Waylon Jennings","Merle Haggard","Loretta Lynn","Hank Williams","Chris Stapleton"],
+      ["Townes Van Zandt","Emmylou Harris","Dwight Yoakam","Kris Kristofferson"],
+      ["Blaze Foley","Guy Clark"]),
+    P("Music","Name a Michael Jackson song",
+      ["Billie Jean","Beat It"],
+      ["Thriller","Man in the Mirror","Smooth Criminal"],
+      ["Bad","Black or White","Rock with You","Don't Stop 'Til You Get Enough|Dont Stop Til You Get Enough","Wanna Be Startin' Somethin'|Wanna Be Startin Somethin"],
+      ["Human Nature","The Way You Make Me Feel","P.Y.T.|PYT|Pretty Young Thing","Dirty Diana","Leave Me Alone"],
+      ["Stranger in Moscow","Who Is It","Give In to Me","Scream"],
+      ["Morphine","Little Susie"]),
+    /* ---------- Science & Nature ---------- */
+    P("Science & Nature","Name an animal that lives in the ocean",
+      ["Shark","Dolphin"],
+      ["Whale","Octopus","Sea Turtle"],
+      ["Jellyfish","Seahorse","Squid","Stingray","Clownfish"],
+      ["Narwhal","Manatee","Moray Eel","Sea Urchin","Starfish"],
+      ["Anglerfish","Mantis Shrimp","Sea Cucumber","Nudibranch"],
+      ["Dumbo Octopus","Yeti Crab"]),
+    P("Science & Nature","Name a dog breed",
+      ["Golden Retriever","German Shepherd"],
+      ["Labrador Retriever|Labrador|Lab","Poodle","Bulldog"],
+      ["Beagle","Dachshund","Boxer","Siberian Husky|Husky","Corgi"],
+      ["Dalmatian","Border Collie","Great Dane","Chihuahua","Shiba Inu"],
+      ["Basenji","Komondor","Saluki","Otterhound"],
+      ["Norwegian Lundehund","Stabyhoun"]),
+    P("Science & Nature","Name a bird found in North America",
+      ["Bald Eagle","American Robin|Robin"],
+      ["Northern Cardinal|Cardinal","Blue Jay","Barn Owl|Owl"],
+      ["Red-tailed Hawk|Hawk","American Crow|Crow","Hummingbird","Woodpecker","Canada Goose"],
+      ["Peregrine Falcon","Great Blue Heron","Wild Turkey","Snowy Owl","Baltimore Oriole"],
+      ["American Kestrel|Kestrel","Painted Bunting","Vermilion Flycatcher","Greater Roadrunner|Roadrunner"],
+      ["Kirtland's Warbler|Kirtlands Warbler","Whooping Crane"]),
+    P("Science & Nature","Name a flower",
+      ["Rose","Tulip"],
+      ["Sunflower","Daisy","Lily"],
+      ["Orchid","Daffodil","Lavender","Marigold","Peony"],
+      ["Hydrangea","Chrysanthemum","Gardenia","Freesia","Zinnia"],
+      ["Bleeding Heart","Foxglove","Anemone","Ranunculus"],
+      ["Corpse Flower","Jade Vine"]),
+    P("Science & Nature","Name an animal that hibernates",
+      ["Bear","Groundhog"],
+      ["Bat","Squirrel","Hedgehog"],
+      ["Chipmunk","Skunk","Wood Frog|Frog","Box Turtle|Turtle","Hamster"],
+      ["Marmot","Snail","Ladybug","Bumblebee","Garter Snake"],
+      ["Fat-tailed Dwarf Lemur|Dwarf Lemur","Common Poorwill|Poorwill","Tenrec","Earthworm"],
+      ["African Lungfish|Lungfish","Eastern Chipmunk"]),
+    P("Science & Nature","Name a type of tree",
+      ["Oak","Pine"],
+      ["Maple","Palm Tree|Palm","Apple Tree"],
+      ["Birch","Willow","Redwood","Elm","Cherry Tree|Cherry"],
+      ["Sequoia","Magnolia","Dogwood","Juniper","Cypress"],
+      ["Bristlecone Pine","Baobab","Quaking Aspen|Aspen","Ginkgo"],
+      ["Monkey Puzzle Tree","Wollemi Pine"]),
+    /* ---------- Everyday Life ---------- */
+    P("Everyday Life","Name something you'd find in a car",
+      ["Steering Wheel","Phone Charger"],
+      ["Sunglasses","Napkins","Umbrella"],
+      ["Jumper Cables","First Aid Kit","Ice Scraper","Spare Tire","Registration|Car Registration"],
+      ["Tire Pressure Gauge","Flashlight","Duct Tape","Blanket","Air Freshener"],
+      ["Funnel","Squeegee","Bungee Cords|Bungee Cord","Cassette Tape|Cassette"],
+      ["Ashtray","Window Crank|Crank Window Handle"]),
+    P("Everyday Life","Name a job or profession",
+      ["Teacher","Doctor"],
+      ["Nurse","Police Officer|Cop|Officer","Firefighter"],
+      ["Plumber","Electrician","Chef","Lawyer","Engineer"],
+      ["Librarian","Blacksmith","Beekeeper","Farrier","Cartographer"],
+      ["Cooper","Milliner","Chandler","Wainwright"],
+      ["Knocker-Upper|Knocker Upper","Leech Collector"]),
+    P("Everyday Life","Name something you'd find in a kitchen",
+      ["Knife","Spoon"],
+      ["Fork","Plate","Microwave"],
+      ["Blender","Toaster","Cutting Board","Colander","Spatula"],
+      ["Whisk","Ladle","Zester","Mandoline","Dutch Oven"],
+      ["Egg Slicer","Cherry Pitter","Butter Curler","Mouli"],
+      ["Spurtle","Larding Needle"]),
+    P("Everyday Life","Name something you wear on your feet",
+      ["Sneakers","Sandals"],
+      ["Boots","Flip-Flops|Flip Flops","High Heels|Heels"],
+      ["Loafers","Slippers","Running Shoes","Crocs","Dress Shoes|Oxfords"],
+      ["Galoshes","Moccasins","Waders","Tap Shoes","Ice Skates"],
+      ["Espadrilles","Geta","Tabi|Jikatabi","Sabots|Sabot"],
+      ["Poulaines","Chopines"]),
+    P("Everyday Life","Name a holiday celebrated in the US",
+      ["Christmas","Thanksgiving"],
+      ["Halloween","Fourth of July|Independence Day|July 4th|July Fourth","Easter"],
+      ["Valentine's Day|Valentines Day","New Year's Day|New Years Day|New Year","Labor Day","Memorial Day","St. Patrick's Day|St Patricks Day|Saint Patricks Day"],
+      ["Presidents' Day|Presidents Day","Columbus Day","Veterans Day","Flag Day","Groundhog Day"],
+      ["Arbor Day","Juneteenth","MLK Day|Martin Luther King Jr. Day|Martin Luther King Day","Cinco de Mayo"],
+      ["Festivus","Tax Day"]),
+    P("Everyday Life","Name a car brand",
+      ["Ford","Toyota"],
+      ["Honda","Chevrolet|Chevy","Tesla"],
+      ["Jeep","BMW","Mercedes-Benz|Mercedes","Audi","Subaru"],
+      ["Porsche","Land Rover","Volvo","Mazda","Cadillac"],
+      ["Saab","Pontiac","Oldsmobile","Plymouth"],
+      ["Studebaker","DeLorean|DMC"])
+    ];
+    var CATS=["Movies & TV","Sports","Food & Drink","US Geography","Music","Science & Nature","Everyday Life"];
+    var TIERS={
+      0:{name:"Out of Time",color:"#9aa3ad",sq:"⬜"},
+      10:{name:"Everyone Said It",color:"#9aa3ad",sq:"🟥"},
+      15:{name:"Too Obvious",color:"#e07a3f",sq:"🟧"},
+      30:{name:"Common",color:"#f2a81d",sq:"🟨"},
+      60:{name:"Uncommon",color:"#3e7cb1",sq:"🟦"},
+      85:{name:"Sleeper",color:"#7d4fa6",sq:"🟪"},
+      100:{name:"Golden Milepost",color:"#c9930a",sq:"🟩"}
+    };
+    var MILESTONES=[
+      {mi:0,name:"Hometown"},{mi:100,name:"Chicago"},{mi:250,name:"Grand Canyon"},
+      {mi:400,name:"Las Vegas"},{mi:550,name:"Route 66"},{mi:700,name:"Los Angeles · the Pacific"}
+    ];
+    var PASSENGERS=[
+      {name:"Chef Rosa",cat:"Food & Drink",line:"Ran a Route 66 diner for 20 years and has an opinion on every topping."},
+      {name:"Coach Mike",cat:"Sports",line:"Retired coach who still keeps score on a paper notepad."},
+      {name:"Professor Ada",cat:"Science & Nature",line:"Botanist who names the plants out of the window before you can."},
+      {name:"DJ Nova",cat:"Music",line:"Night-drive DJ building a playlist for every state line."},
+      {name:"Frank the Film Buff",cat:"Movies & TV",line:"Has seen everything twice — and remembers every car chase."},
+      {name:"Ranger June",cat:"US Geography",line:"Former park ranger who knows every river bend by heart."},
+      {name:"Grandma Pearl",cat:"Everyday Life",line:"Keeps snacks in her purse and wisdom for every mile."},
+      {name:"Chef Marco",cat:"Food & Drink",line:"Pizza purist on the road to settle the pineapple debate once and for all."},
+      {name:"Quinn the Quarterback",cat:"Sports",line:"High-school QB road-tripping to scout college stadiums."},
+      {name:"Astronomer Sky",cat:"Science & Nature",line:"Chasing dark skies and counting constellations at rest stops."},
+      {name:"Singer Dolly Mae",cat:"Music",line:"Country singer writing a new song for every town she passes."},
+      {name:"Director Dev",cat:"Movies & TV",line:"Indie director scouting small towns for his next film."},
+      {name:"Trucker Hank",cat:"US Geography",line:"Thirty years on these highways — he has driven every one of them."},
+      {name:"Auntie May",cat:"Everyday Life",line:"Thrift-store treasure hunter riding shotgun with a very big map."}
+    ];
+    function passengerFor(num){var n=(typeof num==="number"&&num>0)?num:1;return PASSENGERS[(n-1)%PASSENGERS.length];}
+    var POSTCARD_COLORS={"Chicago":"#5b9bd5","Grand Canyon":"#e07a3f","Las Vegas":"#a678d8","Route 66":"#e9a13b","Los Angeles · the Pacific":"#3cb34e"};
+    </script>
+
+    <script>
+    /* ================= Helpers ================= */
+    function $(id){return document.getElementById(id);}
+    function norm(s){
+      return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+        .replace(/&/g," and ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()
+        .replace(/^(the|a|an) /,"");
+    }
+    function lev(a,b){
+      if(a===b)return 0; var la=a.length,lb=b.length;
+      if(Math.abs(la-lb)>2)return 99;
+      var prev=[],cur=[],i,j;
+      for(j=0;j<=lb;j++)prev[j]=j;
+      for(i=1;i<=la;i++){cur[0]=i;
+        for(j=1;j<=lb;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}
+        var t=prev;prev=cur;cur=t;}
+      return prev[lb];
+    }
+    /* Pre-build flat answer lists per prompt */
+    BANK.forEach(function(p){
+      p.flat=[];
+      Object.keys(p.tiers).forEach(function(t){
+        p.tiers[t].forEach(function(entry){
+          var parts=entry.split("|");
+          p.flat.push({pts:+t,display:parts[0],forms:parts.map(norm)});
+        });
+      });
+    });
+    function matchAnswer(prompt,raw){
+      var n=norm(raw); if(!n)return null;
+      var i,j,best=null,bestD=99;
+      for(i=0;i<prompt.flat.length;i++){
+        var a=prompt.flat[i];
+        for(j=0;j<a.forms.length;j++){
+          var f=a.forms[j];
+          if(f===n)return a;
+          if(f.length>=4 && n.length>=4){
+            var d=lev(n,f),th=f.length>9?2:1;
+            if(d<=th && d<bestD){bestD=d;best=a;}
+          }
+        }
+      }
+      return best;
+    }
+    function rarerExamples(prompt,pts){
+      var higher=prompt.flat.filter(function(a){return a.pts>pts;});
+      higher.sort(function(a,b){return b.pts-a.pts;});
+      var seen={},out=[];
+      for(var i=0;i<higher.length && out.length<3;i++){
+        if(!seen[higher[i].display]){seen[higher[i].display]=1;out.push(higher[i]);}
+      }
+      return out;
+    }
+    /* ================= Dates (US Eastern) ================= */
+    var START_UTC=Date.UTC(2026,0,1); /* Milepost #1 = Jan 1, 2026 (Eastern) */
+    function etParts(d){
+      var fmt=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric",hour12:false});
+      var o={}; fmt.formatToParts(d).forEach(function(p){o[p.type]=p.value;});
+      return o;
+    }
+    function etToday(){
+      var o=etParts(new Date());
+      return {y:+o.year,m:+o.month,d:+o.day};
+    }
+    function dayNumberFor(y,m,d){return Math.round((Date.UTC(y,m-1,d)-START_UTC)/86400000)+1;}
+    function todayNum(){var t=etToday();return dayNumberFor(t.y,t.m,t.d);}
+    function dateForNum(num){
+      var ms=START_UTC+(num-1)*86400000,dt=new Date(ms);
+      return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+    }
+    function fmtDate(y,m,d){
+      return new Date(Date.UTC(y,m-1,d)).toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
+    }
+    function msToNextETMidnight(){
+      var now=new Date(),o=etParts(now);
+      var etNowAsUTC=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour%24,+o.minute,+o.second);
+      var offset=etNowAsUTC-now.getTime();
+      var nextMid=Date.UTC(+o.year,+o.month-1,+o.day+1,0,0,0);
+      return nextMid-offset-now.getTime();
+    }
+    function fmtCountdown(ms){
+      if(ms<0)ms=0; var s=Math.floor(ms/1000);
+      var h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;
+      function p(x){return (x<10?"0":"")+x;}
+      return p(h)+":"+p(m)+":"+p(ss);
+    }
+    /* ================= Daily set (seeded, 6-day cycle, no repeats) ================= */
+    function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    function dailySet(num){
+      var cycle=Math.floor((num-1)/6),slot=(num-1)%6,out=[];
+      CATS.forEach(function(cat,ci){
+        var pool=BANK.filter(function(p){return p.cat===cat;});
+        var rnd=mulberry(cycle*77+ci*13+5),arr=pool.slice();
+        for(var i=arr.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}
+        out.push(arr[slot%arr.length]);
+      });
+      return out;
+    }
+    /* ================= Storage ================= */
+    function lsGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+    function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+    function getStreak(){var s=lsGet("milepost_streak");return s&&typeof s.count==="number"?s.count:0;}
+    function renderStreak(){var t="Streak: "+getStreak()+(getStreak()===1?" day":" days");$("streak-chip").textContent=t;var u=$("unl-streak");if(u)u.textContent=getStreak();}
+    /* Album + gift + passenger + challenge helpers */
+    function getAlbum(){var a=lsGet("milepost_album");return Array.isArray(a)?a:[];}
+    function addStamps(names){var a=getAlbum(),added=[];names.forEach(function(n){if(a.indexOf(n)<0){a.push(n);added.push(n);}});lsSet("milepost_album",a);return added;}
+    function renderAlbum(){var g=$("album-grid");if(!g)return;g.innerHTML="";var a=getAlbum();
+      MILESTONES.slice(1).forEach(function(ms){var got=a.indexOf(ms.name)>=0;var d=document.createElement("div");
+        d.className="postcard "+(got?"got":"missing");if(got)d.style.setProperty("--pc",POSTCARD_COLORS[ms.name]||"#e9a13b");
+        d.innerHTML='<div class="pc-mi">'+ms.mi+' MI POSTCARD</div><b>'+escapeHtml(ms.name)+'</b><span>'+(got?"Collected — stamp in your album":"Not yet — reach "+ms.mi+" miles")+'</span>';g.appendChild(d);});}
+    function renderPassenger(){var pas=passengerFor(todayNum());var n=$("passenger-name"),l=$("passenger-line"),b=$("passenger-bonus");
+      if(n)n.textContent="Riding with "+pas.name;if(l)l.textContent=pas.line;if(b)b.textContent="Double miles today on "+pas.cat+" prompts (×2)";}
+    function giftForToday(){var g=lsGet("milepost_gift");return (g&&g.num===todayNum())?g:null;}
+    function renderGift(){var btn=$("btn-gift"),txt=$("gift-text"),g=giftForToday();if(!btn||!txt)return;
+      if(g){txt.textContent=g.desc;btn.disabled=true;btn.textContent="OPENED TODAY — NEW GIFT TOMORROW";}
+      else{txt.textContent="A new gift is waiting at today's milepost — a postcard stamp or a passenger card.";btn.disabled=false;btn.textContent="OPEN YOUR GIFT";}}
+    function openGift(){if(giftForToday())return;var num=todayNum(),reward;
+      if(num%2===1){var ms=MILESTONES[1+(num%(MILESTONES.length-1))];var added=addStamps([ms.name]);
+        reward={num:num,type:"stamp",name:ms.name,desc:"Postcard stamp collected: "+ms.name+" — "+(added.length?"it is now in your Postcard Album below.":"you already had this one, so enjoy the view.")};}
+      else{var pas=passengerFor(num+7);reward={num:num,type:"card",name:pas.name,desc:"Passenger card: "+pas.name+" — "+pas.line+" Tuck it in the glovebox; a fresh gift arrives tomorrow."};}
+      lsSet("milepost_gift",reward);sfxSparkle();var card=$("gift-card");if(card){card.classList.remove("opened");void card.offsetWidth;card.classList.add("opened");}
+      renderGift();renderAlbum();}
+    /* Challenge from link */
+    var activeChallenge=null;
+    try{var qs=new URLSearchParams(window.location.search);var cn=parseInt(qs.get("challenge"),10),cm=parseInt(qs.get("miles"),10);
+      if(cn>0&&cm>=0)activeChallenge={num:cn,miles:cm};}catch(e){}
+    function renderChallengeBanner(){var b=$("challenge-banner");if(!b)return;
+      if(activeChallenge){b.classList.add("show");b.innerHTML="Your friend drove "+activeChallenge.miles+" miles on Milepost #"+activeChallenge.num+" — beat it"+'<button id="btn-accept-challenge" type="button">Accept the challenge</button>';
+        var btn=$("btn-accept-challenge");if(btn)btn.addEventListener("click",function(){startGame(activeChallenge.num===todayNum()?"daily":"archive",activeChallenge.num);});}
+      else{b.classList.remove("show");b.innerHTML="";}}
+    /* ================= Sound + Voice + Living scene ================= */
+    var REDUCED=false; try{REDUCED=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+    var soundOn=lsGet("milepost_sound")!==false;
+    var voiceOn=lsGet("milepost_voice")!==false;
+    var AC=null,engineNodes=null,audioRunning=false,voiceUnlocked=false;
+    function ac(){ if(!soundOn)return null;
+      try{ if(!AC){var Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)return null; AC=new Ctx();}
+        if(AC.state==="suspended")AC.resume();
+        if(AC.state==="running")audioRunning=true;
+        return AC; }catch(e){ return null; } }
+    /* Browsers only unlock audio inside a real user gesture, so the context
+       is created/resumed on EVERY tap and key press — anywhere on the page,
+       not just on specific buttons — until it is actually running. The same
+       first gesture primes speechSynthesis with a silent utterance so the
+       prompt voice can speak later on Android Chrome. */
+    function unlockAudio(){
+      if(soundOn){ var c=ac();
+        if(c&&c.state!=="running"){ try{ var p=c.resume();
+          if(p&&p.then)p.then(function(){ if(c.state==="running"){audioRunning=true;updateSoundHint();} }).catch(function(){}); }catch(e){} }
+        if(c&&c.state==="running")audioRunning=true; }
+      if(voiceOn&&!voiceUnlocked){ try{ if("speechSynthesis" in window){
+        var u0=new SpeechSynthesisUtterance(" "); u0.volume=0; window.speechSynthesis.speak(u0); voiceUnlocked=true; } }catch(e){} }
+      updateSoundHint();
+    }
+    function updateSoundHint(){ var h=$("sound-hint"); if(!h)return;
+      if(AC&&AC.state==="running")audioRunning=true;
+      var supported=!!(window.AudioContext||window.webkitAudioContext);
+      h.classList.toggle("show",!!(soundOn&&supported&&!audioRunning)); }
+    ["pointerdown","touchend","click","keydown"].forEach(function(ev){
+      document.addEventListener(ev,unlockAudio,{passive:true}); });
+    function tone(freq,dur,type,vol,when,slideTo){ var c=ac(); if(!c)return;
+      try{ var t=c.currentTime+(when||0); var o=c.createOscillator(),g=c.createGain();
+        o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+        if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.05); }catch(e){} }
+    function sfxClick(){tone(660,0.07,"square",0.10);}
+    function sfxHorn(){tone(392,0.28,"square",0.16);tone(494,0.28,"square",0.13,0.02);setTimeout(function(){tone(392,0.16,"square",0.14);tone(494,0.16,"square",0.11);},340);}
+    function sfxWhoosh(){ var c=ac(); if(!c)return;
+      try{ var len=c.sampleRate*0.35,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0),i;
+        for(i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+        var src=c.createBufferSource(); src.buffer=buf;
+        var f=c.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.1;
+        f.frequency.setValueAtTime(320,c.currentTime); f.frequency.exponentialRampToValueAtTime(1900,c.currentTime+0.3);
+        var g=c.createGain(); g.gain.value=0.22; src.connect(f); f.connect(g); g.connect(c.destination); src.start(); }catch(e){} }
+    function sfxBeep(final){tone(final?1180:880,final?0.22:0.1,"square",0.13);}
+    function sfxThud(){tone(140,0.3,"sine",0.28,0,55);}
+    function sfxSparkle(){[1318,1568,2093,2637].forEach(function(f,i){tone(f,0.22,"triangle",0.13,i*0.07);});}
+    function sfxChime(pts){ var base=[523,659,784],extra={60:[1046],85:[1046,1318],100:[1046,1318,1568,2093]}[pts]||[];
+      base.concat(extra).forEach(function(f,i){tone(f,0.34,"triangle",0.15,i*0.085);});
+      if(pts>=100)tone(262,0.5,"sine",0.12,0.1); }
+    function engineStart(){ var c=ac(); if(!c||engineNodes)return;
+      try{ var o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+        o.type="sawtooth"; o.frequency.value=52; o2.type="triangle"; o2.frequency.value=104;
+        g.gain.value=0.0; g.gain.linearRampToValueAtTime(0.085,c.currentTime+0.8);
+        lfo.frequency.value=7; lg.gain.value=0.022; lfo.connect(lg); lg.connect(g.gain);
+        o.connect(g); o2.connect(g); g.connect(c.destination); o.start(); o2.start(); lfo.start();
+        engineNodes={o:o,o2:o2,g:g,lfo:lfo}; }catch(e){} }
+    function engineStop(){ if(!engineNodes||!AC)return; var n=engineNodes; engineNodes=null;
+      try{ n.g.gain.linearRampToValueAtTime(0.0001,AC.currentTime+0.4);
+        setTimeout(function(){try{n.o.stop();n.o2.stop();n.lfo.stop();}catch(e){}},500); }catch(e){} }
+    function engineRev(up){ if(!engineNodes)return; try{ engineNodes.o.frequency.linearRampToValueAtTime(up?74:52,AC.currentTime+0.5);
+      engineNodes.o2.frequency.linearRampToValueAtTime(up?148:104,AC.currentTime+0.5); }catch(e){} }
+    /* Voice — speechSynthesis, degrades silently when unavailable */
+    function speak(text){ if(!voiceOn)return;
+      try{ if(!("speechSynthesis" in window))return;
+        var ss=window.speechSynthesis;
+        var doSpeak=function(){ try{ ss.resume();
+          var u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=1.02; u.pitch=1;
+          var vs=ss.getVoices()||[],pick=null,i;
+          for(i=0;i<vs.length;i++){ if(/en[-_]US/i.test(vs[i].lang)&&/google/i.test(vs[i].name)){pick=vs[i];break;} }
+          if(!pick)for(i=0;i<vs.length;i++){ if(/^en[-_]/i.test(vs[i].lang)){pick=vs[i];break;} }
+          if(pick)u.voice=pick;
+          ss.speak(u); }catch(e){} };
+        /* Android Chrome silently drops an utterance queued in the same tick
+           as a cancel(), so clear the queue first, then speak a beat later. */
+        if(ss.speaking||ss.pending){ ss.cancel(); setTimeout(doSpeak,60); } else doSpeak();
+      }catch(e){} }
+    try{ if("speechSynthesis" in window){ window.speechSynthesis.getVoices();
+      if("onvoiceschanged" in window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){try{window.speechSynthesis.getVoices();}catch(e){}}; } }catch(e){}
+    function renderSoundUI(){ var on=$("sound-icon-on"),off=$("sound-icon-off");
+      if(on)on.style.display=soundOn?"":"none"; if(off)off.style.display=soundOn?"none":"";
+      var ss=$("sound-state"); if(ss)ss.textContent=soundOn?"ON":"OFF";
+      var vs=$("voice-state"); if(vs)vs.textContent=voiceOn?"ON":"OFF"; }
+    function setSound(v){ soundOn=v; lsSet("milepost_sound",v); if(!v)engineStop(); renderSoundUI(); updateSoundHint(); }
+    function setVoice(v){ voiceOn=v; lsSet("milepost_voice",v); if(v)voiceUnlocked=false; if(!v){try{window.speechSynthesis&&window.speechSynthesis.cancel();}catch(e){}} renderSoundUI(); }
+    /* Living scene sprites: parallax cacti/poles/signs (fast), clouds + birds (slow) */
+    var driveSpeed=1;
+    (function(){
+      var layer=$("anim-layer"); if(!layer||REDUCED)return;
+      var CACTUS='<svg width="30" height="52" viewBox="0 0 30 52"><g fill="#2f6b2c"><rect x="12" y="8" width="7" height="44"/><rect x="3" y="20" width="5" height="16"/><rect x="3" y="20" width="12" height="5"/><rect x="23" y="15" width="5" height="18"/><rect x="16" y="15" width="12" height="5"/></g></svg>';
+      var POLE='<svg width="34" height="86" viewBox="0 0 34 86"><g fill="#23231f"><rect x="15" y="8" width="4" height="78"/><rect x="2" y="12" width="30" height="4"/></g></svg>';
+      var ROCK='<svg width="42" height="20" viewBox="0 0 42 20"><polygon points="2,20 12,6 26,2 40,20" fill="#a2603c"/></svg>';
+      var CLOUD='<svg width="120" height="34" viewBox="0 0 120 34"><g fill="#f8f4e6" opacity="0.92"><rect x="8" y="14" width="104" height="16"/><rect x="30" y="4" width="52" height="14"/></g></svg>';
+      var BIRD='<svg width="30" height="12" viewBox="0 0 30 12"><path d="M2 9 Q8 2 15 8 Q22 2 28 9" stroke="#22314a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+      var kinds=[
+        {html:CACTUS,bottom:"9%",speed:150,size:1},{html:POLE,bottom:"10%",speed:165,size:1},
+        {html:ROCK,bottom:"5%",speed:185,size:1},{html:CACTUS,bottom:"16%",speed:95,size:0.62},
+        {html:CLOUD,bottom:"76%",speed:16,size:1},{html:BIRD,bottom:"84%",speed:42,size:1}
+      ];
+      var sprites=[],W=0,last=performance.now(),spawnT=0;
+      function spawn(initial){
+        var k=kinds[Math.floor(Math.random()*kinds.length)];
+        var el=document.createElement("div"); el.className="sprite"; el.innerHTML=k.html;
+        el.style.bottom=k.bottom; el._sc=(k.size!==1?k.size:"");
+        layer.appendChild(el);
+        sprites.push({el:el,x:initial?Math.random()*W:W+60,speed:k.speed*(0.85+Math.random()*0.3)});
+      }
+      function frame(now){ var dt=Math.min(0.05,(now-last)/1000); last=now; W=layer.clientWidth||window.innerWidth;
+        spawnT-=dt; if(spawnT<=0&&sprites.length<9){spawn(false);spawnT=0.7+Math.random()*1.1;}
+        for(var i=sprites.length-1;i>=0;i--){ var s=sprites[i]; s.x-=s.speed*driveSpeed*dt;
+          s.el.style.transform="translateX("+s.x.toFixed(1)+"px)"+(s.el._sc?" scale("+s.el._sc+")":"");
+          if(s.x<-90){s.el.remove();sprites.splice(i,1);} }
+        requestAnimationFrame(frame); }
+      for(var j=0;j<6;j++)spawn(true);
+      requestAnimationFrame(frame);
+    })();
+    function sceneSurge(){ var sc=document.querySelector(".scene"); if(!sc||REDUCED)return;
+      sc.classList.remove("surging"); void sc.offsetWidth; sc.classList.add("surging");
+      setTimeout(function(){sc.classList.remove("surging");},950); }
+    function showHeadline(main,sub,color){ var h=$("scene-headline"); if(!h)return;
+      $("hl-main").textContent=main; $("hl-main").style.color=color||""; $("hl-sub").textContent=sub||"";
+      h.classList.remove("show"); void h.offsetWidth; h.classList.add("show");
+      clearTimeout(showHeadline._t); showHeadline._t=setTimeout(function(){h.classList.remove("show");},2600); }
+
+    /* ================= Route rendering ================= */
+    var CAR_SVG='<svg width="46" height="26" viewBox="0 0 48 28" aria-hidden="true"><path d="M3 22 L3 13 L13 13 L18 5 L30 5 L35 13 L45 13 L45 22 Z" fill="#f4602f"/><rect x="19.5" y="7.5" width="4.5" height="4" rx="1" fill="#bfe3f2"/><rect x="25.5" y="7.5" width="4" height="4" rx="1" fill="#bfe3f2"/><circle cx="12" cy="22" r="4.5" fill="#14213d"/><circle cx="12" cy="22" r="1.8" fill="#fdf6e9"/><circle cx="36" cy="22" r="4.5" fill="#14213d"/><circle cx="36" cy="22" r="1.8" fill="#fdf6e9"/></svg>';
+    function buildTrack(trackEl,labelEl){
+      var html='<div class="road"><div class="road-fill"></div></div><div class="dash"></div><div class="car">'+CAR_SVG+'</div>';
+      MILESTONES.forEach(function(ms){html+='<div class="mile-dot" style="left:'+(ms.mi/7)+'%"></div>';});
+      trackEl.innerHTML=html;
+      var lh="";
+      MILESTONES.forEach(function(ms,i){
+        var pos=ms.mi/7,align=pos<8?"transform:translateX(0);text-align:left":(pos>92?"transform:translateX(-100%);text-align:right":"");
+        lh+='<span style="left:'+pos+'%;top:'+(i%2?26:0)+'px;'+align+'"><b>'+ms.mi+' mi</b>'+ms.name+'</span>';
+      });
+      labelEl.innerHTML=lh;
+    }
+    function setTrack(trackEl,miles){
+      var pct=Math.min(100,miles/7);
+      var fill=trackEl.querySelector(".road-fill"),car=trackEl.querySelector(".car");
+      if(fill)fill.style.width=pct+"%";
+      if(car)car.style.left="calc("+pct+"% )";
+    }
+    function landmarkFor(miles){
+      var cur=MILESTONES[0];
+      MILESTONES.forEach(function(ms){if(miles>=ms.mi)cur=ms;});
+      return cur;
+    }
+    /* ================= Views ================= */
+    function showView(v){
+      $("view-home").style.display=v==="home"?"block":"none";
+      $("view-game").style.display=v==="game"?"block":"none";
+      $("view-result").style.display=v==="result"?"block":"none";
+      window.scrollTo(0,0);
+    }
+    function scrollToId(id){showView("home");var el=$(id);if(el)setTimeout(function(){el.scrollIntoView({behavior:"smooth",block:"start"});},30);}
+    /* ================= Game state ================= */
+    var G=null,timerInt=null,deadline=0;
+    function startGame(mode,num){
+      unlockAudio();
+      var prompts,label;
+      if(mode==="daily"){prompts=dailySet(num);label=BRAND+" #"+num;}
+      else if(mode==="archive"){prompts=dailySet(num);label=BRAND+" #"+num+" · Archive";}
+      else{ /* unlimited: random 7, one per category */
+        prompts=CATS.map(function(cat){var pool=BANK.filter(function(p){return p.cat===cat;});return pool[Math.floor(Math.random()*pool.length)];});
+        label="Unlimited Practice";
+      }
+      G={mode:mode,num:num||null,prompts:prompts,idx:0,score:0,points:0,results:[],locked:false,
+        passenger:passengerFor(mode==="unlimited"?todayNum():num),
+        challenge:(activeChallenge&&num===activeChallenge.num)?activeChallenge:null};
+      var gp=$("game-passenger");if(gp)gp.innerHTML="Riding along: <b>"+G.passenger.name+"</b> — double miles on <b>"+G.passenger.cat+"</b> prompts <b>(×2 passenger bonus)</b>";
+      $("game-mode-label").textContent=label.toUpperCase();
+      buildTrack($("game-track"),$("game-labels"));
+      setTrack($("game-track"),0);
+      updateGameHead();
+      showView("game");
+      driveSpeed=1.5; sfxHorn(); engineStart();
+      nextPrompt();
+    }
+    function updateGameHead(){
+      $("hud-miles").textContent=G.score;
+      $("hud-score").textContent=G.score;
+      var sq=$("hud-squares").children;
+      for(var i=0;i<sq.length;i++){
+        if(i<G.results.length){sq[i].className="hsq done";sq[i].style.background=TIERS[G.results[i].pts].color;}
+        else{sq[i].className="hsq"+(i===G.idx?" cur":"");sq[i].style.background="";}
+      }
+      var pc=$("prompt-count");if(pc)pc.textContent="PROMPT "+Math.min(G.idx+1,7)+" OF 7";
+      var hm=$("game-mode-label");if(hm&&G)hm.textContent=(G.mode==="unlimited"?"UNLIMITED":"MILEPOST #"+(G.num||""))+" · PROMPT "+Math.min(G.idx+1,7)+" OF 7";
+      var lm=landmarkFor(G.score);
+      $("route-status").textContent=G.score>=700?"You made it — Los Angeles, the Pacific":"You're at "+lm.name;
+      $("route-miles").textContent=G.score+" / 700 miles"+(G.score>700?" — past the finish!":"");
+      setTrack($("game-track"),G.score);
+      var rpct=Math.min(100,G.score/8);
+      var rc=$("game-rail-car");if(rc)rc.style.bottom=rpct+"%";
+      var ry=$("game-rail-you");if(ry)ry.style.bottom=rpct+"%";
+    }
+    var rollInt=null,lastBeepSec=99;
+    function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}if(rollInt){clearInterval(rollInt);rollInt=null;}
+      var dv=$("danger-vignette");if(dv)dv.classList.remove("show");
+      var af=document.querySelector(".answer-form");if(af)af.classList.remove("danger");}
+    function startTimer(){
+      stopTimer();
+      deadline=Date.now()+25000; lastBeepSec=99;
+      var ring=$("timer-ring-fg"),num=$("timer-num"),wrap=$("timer-ring"),C=125.66;
+      wrap.classList.remove("low");
+      timerInt=setInterval(function(){
+        var left=deadline-Date.now();
+        if(left<=0){ring.style.strokeDashoffset=C;num.textContent="0";onTimeout();return;}
+        ring.style.strokeDashoffset=(C*(1-left/25000)).toFixed(1);
+        var whole=Math.ceil(left/1000);
+        num.textContent=whole;
+        if(left<=5000){ wrap.classList.add("low");
+          var dv=$("danger-vignette");if(dv)dv.classList.add("show");
+          var af=document.querySelector(".answer-form");if(af)af.classList.add("danger");
+          if(whole!==lastBeepSec&&whole<=5){lastBeepSec=whole;sfxBeep(whole<=1);}
+        }
+      },100);
+      ring.style.strokeDashoffset=0;num.textContent="25";
+    }
+    function nextPrompt(){
+      var p=G.prompts[G.idx];
+      updateGameHead();
+      $("prompt-cat").textContent=p.cat;
+      $("prompt-text").textContent=p.q;
+      var card=$("prompt-card");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");
+      sfxWhoosh();
+      speak("Prompt "+(G.idx+1)+" of 7. "+p.q);
+      var input=$("answer-input");
+      input.value="";input.disabled=true;
+      $("feedback").textContent="";$("feedback").className="feedback";
+      $("reveal").className="reveal";
+      G.locked=true;
+      /* rolling countdown — the clock starts in 3… 2… 1… */
+      var bar=$("bottom-bar");if(bar)bar.classList.add("waiting");
+      var rs=$("roll-status");rs.classList.add("show");
+      var step=3;rs.textContent="rolling · the clock starts in 3…";
+      stopTimer();
+      rollInt=setInterval(function(){
+        step--;
+        if(step>0){rs.textContent="rolling · the clock starts in "+step+"…";tone(520,0.07,"square",0.05);}
+        else{ clearInterval(rollInt);rollInt=null;rs.classList.remove("show");rs.textContent="";
+          if(bar)bar.classList.remove("waiting");
+          G.locked=false;input.disabled=false;
+          startTimer();
+          setTimeout(function(){input.focus();},60);
+        }
+      },750);
+    }
+    var HEADLINES={10:"EVERYONE SAID IT",15:"TOO OBVIOUS",30:"COMMON GROUND",60:"UNCOMMON FIND",85:"SLEEPER HIT",100:"GOLDEN MILEPOST!"};
+    function countUp(el,from,to){ if(!el)return; var t0=performance.now(),dur=750;
+      (function stepFn(now){ var k=Math.min(1,(now-t0)/dur); el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));
+        if(k<1)requestAnimationFrame(stepFn); })(t0); }
+    function finishPrompt(pts,answerDisplay,timedOut){
+      stopTimer();G.locked=true;
+      var p=G.prompts[G.idx];
+      var bonus=(!timedOut&&pts>0&&G.passenger&&p.cat===G.passenger.cat);
+      var miles=bonus?pts*2:pts;
+      var prevScore=G.score;
+      G.score+=miles;G.points=(G.points||0)+pts;
+      G.results.push({q:p.q,cat:p.cat,pts:pts,miles:miles,bonus:bonus,answer:answerDisplay||null});
+      var tier=TIERS[timedOut?0:pts];
+      /* big headline out in the scene, like the video */
+      if(timedOut){ showHeadline("STALLED ON THE SHOULDER","+0 PTS — the clock beat you to it.","#ff8d80"); sfxThud();
+        speak("Out of time. The clock beat you to it."); }
+      else{ showHeadline(HEADLINES[pts]||tier.name.toUpperCase(),"+"+miles+" MILES"+(bonus?" — ×2 PASSENGER BONUS":""),tier.color==="#9aa3ad"?"#fdf6e9":tier.color);
+        sfxChime(pts); sceneSurge(); engineRev(pts>=60);
+        speak((HEADLINES[pts]||tier.name)+". "+miles+" miles."+(bonus?" Passenger bonus doubled it.":""));
+        driveSpeed=pts>=60?2.4:1.5; setTimeout(function(){driveSpeed=G?1.5:1;engineRev(false);},2200); }
+      var rev=$("reveal");
+      rev.style.background=tier.color;
+      $("reveal-tier").textContent=timedOut?"Out of time":tier.name;
+      $("reveal-pts").textContent=pts>0?("+"+pts+" points = +"+miles+" miles"+(bonus?" — ×2 passenger bonus from "+G.passenger.name:"")):"No miles this time";
+      $("reveal-gave").textContent=answerDisplay?("You said: "+answerDisplay):"The clock beat you on this one.";
+      var ex=rarerExamples(p,pts);
+      if(ex.length){
+        $("reveal-rarer").innerHTML="<b>"+(pts>0?"Rarer answers that scored more:":"Top answers you could have given:")+"</b>"+
+          ex.map(function(a){return a.display+" — "+a.pts+" pts";}).join(" · ");
+      } else {
+        $("reveal-rarer").innerHTML="<b>That was the rarest answer on the list.</b> Nothing beats it — full marks.";
+      }
+      $("btn-next").textContent=G.idx===6?"SEE MY RESULT ▼":"DRIVE ON ▼";
+      rev.className="reveal show";
+      $("answer-input").disabled=true;
+      updateGameHead();
+      countUp($("hud-miles"),prevScore,G.score); countUp($("hud-score"),prevScore,G.score);
+      if(pts>=85)confetti();
+    }
+    function onTimeout(){if(!G||G.locked)return;$("feedback").textContent="";finishPrompt(0,null,true);}
+    function confetti(){
+      var colors=["#f4602f","#f2a81d","#2e933c","#3e7cb1","#7d4fa6"];
+      for(var i=0;i<26;i++){
+        var d=document.createElement("div");d.className="confetti-bit";
+        d.style.left=(8+Math.random()*84)+"vw";d.style.top="-16px";
+        d.style.background=colors[i%colors.length];
+        d.style.animationDelay=(Math.random()*0.25)+"s";
+        document.body.appendChild(d);
+        (function(el){setTimeout(function(){el.remove();},1800);})(d);
+      }
+    }
+    $("answer-form").addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!G||G.locked)return;
+      var raw=$("answer-input").value.trim();
+      if(!raw)return;
+      var p=G.prompts[G.idx];
+      var m=matchAnswer(p,raw);
+      if(m){$("feedback").textContent="";finishPrompt(m.pts,m.display,false);}
+      else{
+        var fb=$("feedback");
+        fb.textContent="'"+raw+"' — no echo on this road — try again";fb.className="feedback";
+        tone(196,0.14,"square",0.06);
+        var card=$("prompt-card");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake");
+        $("answer-input").select();
+      }
+    });
+    $("btn-next").addEventListener("click",function(){
+      if(!G)return;
+      if(G.idx<6){G.idx++;nextPrompt();}
+      else endGame();
+    });
+    $("btn-quit").addEventListener("click",function(){stopTimer();engineStop();driveSpeed=1;G=null;showView("home");});
+    /* ================= End / result ================= */
+    function shareText(res){
+      var grid=res.results.map(function(r){return TIERS[r.pts]?TIERS[r.pts].sq:"⬜";}).join("");
+      var label=res.mode==="daily"||res.mode==="archive"?BRAND+" #"+res.num:"Unlimited Practice";
+      return "🛣️ "+label+" — "+res.score+" miles! "+grid+" How far can you get? Play "+BRAND+", the daily road trip game";
+    }
+    function challengeText(res){
+      var num=res.num||todayNum();
+      var link="?challenge="+num+"&miles="+res.score;
+      return "🛣️ I drove "+res.score+" miles on Milepost #"+num+" — can you beat it? Open Milepost and add this to the address to take my challenge: "+link;
+    }
+    var lastResult=null,countdownInt=null;
+    function endGame(){
+      stopTimer();engineStop();driveSpeed=1;
+      var res={mode:G.mode,num:G.num,score:G.score,results:G.results.slice(),challenge:G.challenge||null,newStamps:[]};
+      if(res.mode==="daily"){
+        var reached=MILESTONES.filter(function(ms){return ms.mi>0&&res.score>=ms.mi;}).map(function(ms){return ms.name;});
+        res.newStamps=addStamps(reached);
+      }
+      lastResult=res;
+      if(res.mode==="daily"){
+        lsSet("milepost_daily",{num:res.num,score:res.score,results:res.results});
+        var st=lsGet("milepost_streak")||{count:0,lastNum:0};
+        if(st.lastNum===res.num){/* same day replay guard */}
+        else if(st.lastNum===res.num-1){st.count+=1;st.lastNum=res.num;}
+        else{st.count=1;st.lastNum=res.num;}
+        lsSet("milepost_streak",st);
+        renderStreak();renderPlayedState();
+      }
+      renderResult(res);
+      showView("result");
+    }
+    function renderResult(res){
+      var isDaily=res.mode==="daily"||res.mode==="archive";
+      $("result-label").textContent=isDaily?BRAND+" #"+res.num+(res.mode==="archive"?" · Archive":""):"Unlimited Practice";
+      $("result-miles").textContent=res.score;
+      var lm=landmarkFor(res.score);
+      $("result-landmark").innerHTML=res.score>=700?"You drove the whole way — <b>Los Angeles, the Pacific</b>":
+        "You reached <b>"+lm.name+"</b>"+(res.score===0?" — the car never left home. Rarer answers next time":"");
+      $("result-grid").textContent=res.results.map(function(r){return TIERS[r.pts].sq;}).join("");
+      $("result-streak").textContent=res.mode==="daily"?("Daily streak: "+getStreak()+(getStreak()===1?" day":" days")):"";
+      var sc=$("result-stamp");
+      if(sc){if(res.newStamps&&res.newStamps.length){sc.classList.add("show");sc.textContent="New postcard stamp collected: "+res.newStamps.join(" · ")+" — see it in your Postcard Album";}else{sc.classList.remove("show");sc.textContent="";}}
+      var cr=$("result-challenge");
+      if(cr){if(res.challenge){cr.classList.add("show");cr.textContent=res.score>res.challenge.miles?("Challenge won — you beat your friend's "+res.challenge.miles+" miles by "+(res.score-res.challenge.miles)+"!"):(res.score===res.challenge.miles?("Dead heat — you matched your friend's "+res.challenge.miles+" miles exactly. Run it back tomorrow"):("Your friend still leads — they drove "+res.challenge.miles+" miles, you drove "+res.score+". The road is open tomorrow"));}else{cr.classList.remove("show");cr.textContent="";}}
+      buildTrack($("result-track"),$("result-labels"));
+      setTimeout(function(){setTrack($("result-track"),res.score);},60);
+      var bd=$("result-breakdown");bd.innerHTML="";
+      res.results.forEach(function(r,i){
+        var t=TIERS[r.pts];
+        var row=document.createElement("div");row.className="bd-row";
+        var milesTxt=(r.miles&&r.miles!==r.pts)?(r.pts+' pts ×2 = '+r.miles+' mi'):(r.pts+' pts');
+        row.innerHTML='<div class="sq">'+t.sq+'</div><div class="q"><b>'+(i+1)+". "+escapeHtml(r.q)+'</b><span>'+(r.answer?"You said: "+escapeHtml(r.answer)+" · ":"No answer · ")+t.name+(r.bonus?' · ×2 passenger bonus':'')+'</span></div><div class="p">'+milesTxt+'</div>';
+        bd.appendChild(row);
+      });
+      var txt=shareText(res);
+      $("btn-share-wa").href="https://wa.me/?text="+encodeURIComponent(txt);
+      $("btn-share-x").href="https://twitter.com/intent/tweet?text="+encodeURIComponent(txt);
+      $("copied-note").textContent="";
+      var cd=$("result-countdown");
+      if(res.mode==="daily"){
+        cd.textContent="Next game in "+fmtCountdown(msToNextETMidnight());
+        clearInterval(countdownInt);
+        countdownInt=setInterval(function(){cd.textContent="Next game in "+fmtCountdown(msToNextETMidnight());},1000);
+      } else cd.textContent="";
+    }
+    function escapeHtml(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+    $("btn-share").addEventListener("click",function(){
+      if(!lastResult)return;
+      var txt=shareText(lastResult);
+      if(navigator.share){navigator.share({title:BRAND+" — The Daily Rare-Answer Game",text:txt}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){$("copied-note").textContent="Result copied — paste it anywhere to challenge your friends";});
+      } else {$("copied-note").textContent=txt;}
+    });
+    var gb=$("btn-gift");if(gb)gb.addEventListener("click",openGift);
+    var cb=$("btn-challenge");if(cb)cb.addEventListener("click",function(){
+      if(!lastResult)return;var txt=challengeText(lastResult);
+      if(navigator.share){navigator.share({title:BRAND+" challenge",text:txt}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){$("copied-note").textContent="Challenge copied — send it to a friend and see if they can beat your miles";});}
+      else{$("copied-note").textContent=txt;}
+    });
+        $("btn-result-unlimited").addEventListener("click",function(){clearInterval(countdownInt);startGame("unlimited");});
+    $("btn-result-home").addEventListener("click",function(){clearInterval(countdownInt);showView("home");});
+    /* ================= Home rendering ================= */
+    function renderPlayedState(){
+      var saved=lsGet("milepost_daily"),num=todayNum();
+      if(saved&&saved.num===num){
+        $("played-card").classList.remove("hidden");
+        $("hero-cta").classList.add("hidden");
+        $("played-miles").textContent=saved.score;
+      } else {
+        $("played-card").classList.add("hidden");
+        $("hero-cta").classList.remove("hidden");
+      }
+    }
+    function renderHome(){
+      var num=todayNum(),t=etToday();
+      $("hero-date").textContent=fmtDate(t.y,t.m,t.d);
+      $("drive-num").textContent="DRIVE #"+num;
+      $("year").textContent=new Date().getFullYear();
+      renderStreak();renderPlayedState();renderPassenger();renderGift();renderAlbum();renderChallengeBanner();
+      /* tier ladder */
+      var order=[10,15,30,60,85,100],lh=$("tier-ladder");lh.innerHTML="";
+      var subs={10:"the first thing everyone thinks of",15:"still very guessable",30:"a solid, familiar pick",60:"now you're thinking",85:"deep cut — well played",100:"almost nobody finds this one"};
+      order.forEach(function(k){var tier=TIERS[k];
+        var d=document.createElement("div");d.className="tier-cell";d.style.setProperty("--tc",tier.color);
+        d.innerHTML="<b>"+k+"</b><span>"+tier.name+"</span><small>"+subs[k]+"</small>";lh.appendChild(d);});
+      /* yesterday recap */
+      var yl=$("yday-list");yl.innerHTML="";
+      if(num>1){
+        dailySet(num-1).forEach(function(p){
+          var top=p.tiers["100"].map(function(e){return e.split("|")[0];}).join(" · ");
+          var row=document.createElement("div");row.className="yday-row";
+          row.innerHTML='<div class="q">'+escapeHtml(p.q)+'</div><div class="a">Golden Milepost answer: <b>'+escapeHtml(top)+'</b> — 100 pts</div>';
+          yl.appendChild(row);
+        });
+      } else {
+        yl.innerHTML='<div class="yday-row"><div class="q">This is day one — there is no yesterday yet. Be the first to play</div></div>';
+      }
+      /* archive: last 14 days */
+      var al=$("archive-list");al.innerHTML="";
+      var first=Math.max(1,num-14),any=false;
+      for(var n=num-1;n>=first;n--){
+        any=true;var dt=dateForNum(n);
+        var row=document.createElement("div");row.className="archive-row";
+        row.innerHTML='<div class="meta"><b>'+BRAND+' #'+n+'</b><span>'+fmtDate(dt.y,dt.m,dt.d)+'</span></div>';
+        var b=document.createElement("button");b.className="btn btn-navy btn-small";b.textContent="Play";
+        (function(nn){b.addEventListener("click",function(){startGame("archive",nn);});})(n);
+        row.appendChild(b);al.appendChild(row);
+      }
+      if(!any)al.innerHTML='<div class="archive-row"><div class="meta"><b>No past games yet</b><span>The archive fills up from tomorrow.</span></div></div>';
+    }
+    /* countdown on played card */
+    setInterval(function(){
+      var el=$("countdown");
+      if(el&&!$("played-card").classList.contains("hidden"))el.textContent=fmtCountdown(msToNextETMidnight());
+    },1000);
+    /* ================= Drawer menu ================= */
+    var drawerTimer=null;
+    function openMenu(){
+      clearTimeout(drawerTimer);
+      var d=$("drawer");d.style.display="flex";
+      requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("open");});});
+      $("scrim").classList.add("open");
+    }
+    function closeMenu(){
+      var d=$("drawer");d.classList.remove("open");
+      $("scrim").classList.remove("open");
+      clearTimeout(drawerTimer);
+      drawerTimer=setTimeout(function(){d.style.display="none";},300);
+    }
+    $("btn-menu").addEventListener("click",openMenu);
+    $("btn-menu-close").addEventListener("click",closeMenu);
+    $("scrim").addEventListener("click",closeMenu);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+    /* Solid top bar once scrolled past the scene, so the chips never cover text */
+    var topbarEl=document.querySelector(".topbar");
+    function syncTopbar(){if(topbarEl)topbarEl.classList.toggle("scrolled",window.scrollY>30);}
+    window.addEventListener("scroll",syncTopbar,{passive:true});
+    window.addEventListener("resize",syncTopbar);
+    syncTopbar();
+    $("btn-how-top").addEventListener("click",function(){closeMenu();scrollToId("how");});
+    /* ================= Full-screen grid menu + sound/voice toggles ================= */
+    function openGridMenu(){var m=$("grid-menu");if(m)m.classList.add("open");sfxClick();}
+    function closeGridMenu(){var m=$("grid-menu");if(m)m.classList.remove("open");}
+    $("btn-menu").removeEventListener("click",openMenu);
+    $("btn-menu").addEventListener("click",function(e){e.stopImmediatePropagation();openGridMenu();},true);
+    $("btn-gm-close").addEventListener("click",closeGridMenu);
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")closeGridMenu();});
+    document.querySelectorAll("[data-gm]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var k=b.getAttribute("data-gm");closeGridMenu();sfxClick();
+        if(k==="play"){
+          var saved=lsGet("milepost_daily");
+          if(saved&&saved.num===todayNum()){lastResult={mode:"daily",num:saved.num,score:saved.score,results:saved.results};renderResult(lastResult);showView("result");}
+          else startGame("daily",todayNum());
+        }
+        else if(k==="unlimited")startGame("unlimited");
+        else if(k==="gift"){showView("home");window.scrollTo(0,0);setTimeout(function(){var g=$("btn-gift");if(g&&!g.disabled)g.click();},80);}
+        else if(k==="album")scrollToId("album");
+        else if(k==="archive")scrollToId("archive");
+        else if(k==="how")scrollToId("how");
+        else if(k==="faq")scrollToId("faq");
+        else if(k==="about")scrollToId("about");
+        else if(k==="challenge"){
+          var sv=lsGet("milepost_daily");
+          if(sv&&sv.num===todayNum()){lastResult={mode:"daily",num:sv.num,score:sv.score,results:sv.results};renderResult(lastResult);showView("result");
+            setTimeout(function(){var c=$("btn-challenge");if(c)c.click();},150);}
+          else startGame("daily",todayNum());
+        }
+      });
+    });
+    $("btn-sound").addEventListener("click",function(){setSound(!soundOn);if(soundOn)sfxClick();});
+    $("toggle-sound").addEventListener("click",function(){setSound(!soundOn);if(soundOn)sfxClick();});
+    $("toggle-voice").addEventListener("click",function(){setVoice(!voiceOn);if(voiceOn)speak("Voice on.");});
+    document.addEventListener("click",function(e){
+      var t=e.target.closest?e.target.closest("button, .btn, summary"):null;
+      if(t&&t.id!=="btn-sound"&&t.id!=="toggle-sound")sfxClick();
+    });
+    renderSoundUI();
+    updateSoundHint();
+    /* Mile ruler 0–800: milestone ticks + faint roadside captions */
+    (function(){
+      var rail=$("game-rail");if(!rail)return;
+      [0,100,200,300,400,500,600,700,800].forEach(function(mi){
+        var t=document.createElement("div");t.className="rail-tick";
+        t.style.bottom=(mi/8)+"%";
+        t.innerHTML="<i></i><span>"+mi+"</span>";
+        rail.appendChild(t);
+      });
+      [{mi:0,cap:"home"},{mi:150,cap:"desert begins"},{mi:300,cap:"Grand Canyon country"},{mi:450,cap:"Route 66 country"},{mi:650,cap:"ocean air"},{mi:800,cap:"the Pacific"}].forEach(function(c){
+        var el=document.createElement("div");el.className="rail-cap";
+        el.style.bottom=(c.mi/8)+"%";el.textContent=c.cap;
+        rail.appendChild(el);
+      });
+    })();
+    /* ================= Nav & buttons ================= */
+    document.querySelectorAll("[data-nav]").forEach(function(b){
+      b.addEventListener("click",function(){
+        closeMenu();
+        var k=b.getAttribute("data-nav");
+        if(k==="play"){
+          var saved=lsGet("milepost_daily");
+          if(saved&&saved.num===todayNum()){lastResult={mode:"daily",num:saved.num,score:saved.score,results:saved.results};renderResult(lastResult);showView("result");}
+          else startGame("daily",todayNum());
+        }
+        else if(k==="unlimited")startGame("unlimited");
+        else if(k==="how")scrollToId("how");
+        else if(k==="archive")scrollToId("archive");
+        else if(k==="album")scrollToId("album");
+        else if(k==="like")scrollToId("like-krillion");
+        else if(k==="faq")scrollToId("faq");
+        else if(k==="about")scrollToId("about");
+      });
+    });
+    $("btn-play-daily").addEventListener("click",function(){startGame("daily",todayNum());});
+    $("btn-play-unlimited").addEventListener("click",function(){startGame("unlimited");});
+    $("btn-play-unlimited2").addEventListener("click",function(){startGame("unlimited");});
+    $("btn-play-like").addEventListener("click",function(){
+      var saved=lsGet("milepost_daily");
+      if(saved&&saved.num===todayNum()){lastResult={mode:"daily",num:saved.num,score:saved.score,results:saved.results};renderResult(lastResult);showView("result");}
+      else startGame("daily",todayNum());
+    });
+    $("btn-view-result").addEventListener("click",function(){
+      var saved=lsGet("milepost_daily");
+      if(saved){lastResult={mode:"daily",num:saved.num,score:saved.score,results:saved.results};renderResult(lastResult);showView("result");}
+    });
+    function goHome(e){e.preventDefault();closeMenu();stopTimer();showView("home");}
+    $("brand-home").addEventListener("click",goHome);
+    $("brand-home2").addEventListener("click",goHome);
+    renderHome();
+    </script>
+  </body>
+</html>
